@@ -114,11 +114,15 @@ const Navbar = () => {
                                     <FiChevronDown className={`transform transition-transform ${isDropdownOpen === 'language' ? 'rotate-180' : ''}`} />
                                 </button>
                                 {isDropdownOpen === 'language' && (
-                                    <div className="absolute right-0 mt-2 w-40 bg-white rounded-md shadow-xl py-2 z-50">
+                                    <div className="absolute right-0 mt-2 w-40 rounded-md shadow-xl py-2 z-50" style={{
+                                        background: 'rgba(255, 255, 255, 0.95)',
+                                        backdropFilter: 'blur(10px)',
+                                        border: '1px solid rgba(255, 255, 255, 0.2)'
+                                    }}>
                                         {languages.map((lang) => (
                                             <button
                                                 key={lang.code}
-                                                className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600"
+                                                className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
                                                 onClick={() => {
                                                     setLanguage(lang.code);
                                                     setIsDropdownOpen('');
@@ -139,11 +143,15 @@ const Navbar = () => {
                                     <FiChevronDown className={`transform transition-transform ${isDropdownOpen === 'currency' ? 'rotate-180' : ''}`} />
                                 </button>
                                 {isDropdownOpen === 'currency' && (
-                                    <div className="absolute right-0 mt-2 w-40 bg-white rounded-md shadow-xl py-2 z-50">
+                                    <div className="absolute right-0 mt-2 w-40 rounded-md shadow-xl py-2 z-50" style={{
+                                        background: 'rgba(255, 255, 255, 0.95)',
+                                        backdropFilter: 'blur(10px)',
+                                        border: '1px solid rgba(255, 255, 255, 0.2)'
+                                    }}>
                                         {currencies.map((curr) => (
                                             <button
                                                 key={curr.code}
-                                                className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600"
+                                                className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
                                                 onClick={() => {
                                                     setCurrency(curr.code);
                                                     setIsDropdownOpen('');
@@ -162,9 +170,10 @@ const Navbar = () => {
 
             {/* Main navigation - STICKY */}
             <nav className={`fixed top-0 left-0 right-0 z-30 transition-all duration-300 ${isScrolled ? 'shadow-lg py-2' : 'py-4'}`} style={{
-                backgroundColor: COLORS.textWhite,
+                backgroundColor: isScrolled ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.85)',
+                backdropFilter: 'blur(15px)',
                 marginTop: isScrolled ? '0' : '48px',
-                boxShadow: isScrolled ? '0 4px 12px rgba(0,0,0,0.1)' : 'none'
+                boxShadow: isScrolled ? '0 4px 20px rgba(0,0,0,0.1)' : 'none'
             }}>
                 <div className="container mx-auto px-4">
                     <div className="flex justify-between items-center">
@@ -183,7 +192,7 @@ const Navbar = () => {
                                         <button
                                             className={`flex items-center space-x-1 px-4 py-2 rounded-lg transition-all duration-200 ${pathname.startsWith(item.href)
                                                 ? 'text-white'
-                                                : 'text-gray-700 hover:text-white hover:bg-blue-600'
+                                                : 'text-gray-700 hover:text-white'
                                                 }`}
                                             style={{
                                                 backgroundColor: pathname.startsWith(item.href) ? COLORS.primary : 'transparent',
@@ -202,7 +211,7 @@ const Navbar = () => {
                                             href={item.href}
                                             className={`flex items-center space-x-1 px-4 py-2 rounded-lg transition-all duration-200 ${pathname.startsWith(item.href)
                                                 ? 'text-white'
-                                                : 'text-gray-700 hover:text-white hover:bg-blue-600'
+                                                : 'text-gray-700 hover:text-white'
                                                 }`}
                                             style={{
                                                 backgroundColor: pathname.startsWith(item.href) ? COLORS.primary : 'transparent',
@@ -213,35 +222,40 @@ const Navbar = () => {
                                         </Link>
                                     )}
                                     {item.hasDropdown && isDropdownOpen === item.name && (
-                                        <div className="absolute top-full left-0 mt-1 w-56 bg-white rounded-lg shadow-xl py-2 z-10" style={{ boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }}>
+                                        <div className="absolute top-full left-0 mt-1 w-56 rounded-lg py-2 z-10" style={{
+                                            background: 'rgba(255, 255, 255, 0.95)',
+                                            backdropFilter: 'blur(15px)',
+                                            border: '1px solid rgba(255, 255, 255, 0.2)',
+                                            boxShadow: '0 10px 25px rgba(0,0,0,0.1)'
+                                        }}>
                                             {item.name === 'Flights' && (
                                                 <>
-                                                    <Link href="/flights/one-way" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                                    <Link href="/flights/one-way" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
                                                         One Way
                                                     </Link>
-                                                    <Link href="/flights/round-trip" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                                    <Link href="/flights/round-trip" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
                                                         Round Trip
                                                     </Link>
-                                                    <Link href="/flights/multi-city" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                                    <Link href="/flights/multi-city" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
                                                         Multi City
                                                     </Link>
-                                                    <Link href="/flights/international" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                                    <Link href="/flights/international" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
                                                         International Flights
                                                     </Link>
                                                 </>
                                             )}
                                             {item.name === 'Hotels' && (
                                                 <>
-                                                    <Link href="/hotels/search" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                                    <Link href="/hotels/search" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
                                                         Search Hotels
                                                     </Link>
-                                                    <Link href="/hotels/deals" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                                    <Link href="/hotels/deals" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
                                                         Hotel Deals
                                                     </Link>
-                                                    <Link href="/hotels/luxury" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                                    <Link href="/hotels/luxury" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
                                                         Luxury Hotels
                                                     </Link>
-                                                    <Link href="/hotels/budget" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                                    <Link href="/hotels/budget" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
                                                         Budget Hotels
                                                     </Link>
                                                 </>
@@ -262,8 +276,13 @@ const Navbar = () => {
                                         placeholder="Search flights, hotels..."
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
-                                        className="w-64 px-4 py-2 pr-10 text-sm text-gray-700 bg-gray-100 rounded-full focus:outline-none focus:bg-white focus:ring-2 transition-all duration-200"
-                                        style={{ focusRingColor: COLORS.accentGold }}
+                                        className="w-64 px-4 py-2 pr-10 text-sm text-gray-700 rounded-full focus:outline-none transition-all duration-200"
+                                        style={{
+                                            background: 'rgba(255, 255, 255, 0.7)',
+                                            backdropFilter: 'blur(10px)',
+                                            border: '1px solid rgba(255, 255, 255, 0.3)',
+                                            focusRingColor: COLORS.accentGold
+                                        }}
                                     />
                                     <button type="submit" className="absolute right-0 top-0 bottom-0 flex items-center justify-center w-10 text-gray-500 hover:text-blue-600 transition-colors">
                                         <FiSearch />
@@ -294,24 +313,29 @@ const Navbar = () => {
                                     <FiChevronDown className={`transform transition-transform ${isDropdownOpen === 'account' ? 'rotate-180' : ''}`} />
                                 </button>
                                 {isDropdownOpen === 'account' && (
-                                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl py-2 z-10" style={{ boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }}>
-                                        <Link href="/account/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                    <div className="absolute right-0 mt-2 w-48 rounded-lg py-2 z-10" style={{
+                                        background: 'rgba(255, 255, 255, 0.95)',
+                                        backdropFilter: 'blur(15px)',
+                                        border: '1px solid rgba(255, 255, 255, 0.2)',
+                                        boxShadow: '0 10px 25px rgba(0,0,0,0.1)'
+                                    }}>
+                                        <Link href="/account/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
                                             My Profile
                                         </Link>
-                                        <Link href="/account/bookings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                        <Link href="/account/bookings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
                                             My Bookings
                                         </Link>
-                                        <Link href="/account/wishlist" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                        <Link href="/account/wishlist" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
                                             Wishlist
                                         </Link>
-                                        <Link href="/account/settings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                        <Link href="/account/settings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
                                             Settings
                                         </Link>
                                         <hr className="my-1" style={{ borderColor: '#e5e7eb' }} />
-                                        <Link href="/account/login" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                        <Link href="/account/login" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
                                             Sign In
                                         </Link>
-                                        <Link href="/account/register" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                        <Link href="/account/register" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">
                                             Register
                                         </Link>
                                     </div>
@@ -341,7 +365,11 @@ const Navbar = () => {
             {/* Mobile navigation */}
             {isMenuOpen && (
                 <div className="md:hidden fixed inset-0 z-20 overflow-hidden" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-                    <div className="bg-white h-full w-80 max-w-full overflow-y-auto">
+                    <div className="h-full w-80 max-w-full overflow-y-auto" style={{
+                        background: 'rgba(255, 255, 255, 0.95)',
+                        backdropFilter: 'blur(15px)',
+                        border: '1px solid rgba(255, 255, 255, 0.2)'
+                    }}>
                         <div className="p-4 border-b" style={{ borderColor: COLORS.lightAccent }}>
                             <div className="flex justify-between items-center mb-4">
                                 <Link href="/" className="flex items-center">
@@ -362,8 +390,13 @@ const Navbar = () => {
                                     placeholder="Search flights, hotels..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full px-4 py-2 pr-10 text-sm text-gray-700 bg-gray-100 rounded-full focus:outline-none focus:bg-white focus:ring-2 transition-all duration-200"
-                                    style={{ focusRingColor: COLORS.accentGold }}
+                                    className="w-full px-4 py-2 pr-10 text-sm text-gray-700 rounded-full focus:outline-none transition-all duration-200"
+                                    style={{
+                                        background: 'rgba(255, 255, 255, 0.7)',
+                                        backdropFilter: 'blur(10px)',
+                                        border: '1px solid rgba(255, 255, 255, 0.3)',
+                                        focusRingColor: COLORS.accentGold
+                                    }}
                                 />
                                 <button type="submit" className="absolute right-0 top-0 bottom-0 flex items-center justify-center w-10 text-gray-500 hover:text-blue-600">
                                     <FiSearch />
@@ -380,7 +413,7 @@ const Navbar = () => {
                                             <button
                                                 className={`flex justify-between items-center w-full px-4 py-3 text-base font-medium rounded-lg transition-all duration-200 ${pathname.startsWith(item.href)
                                                     ? 'text-white'
-                                                    : 'text-gray-700 hover:text-white hover:bg-blue-600'
+                                                    : 'text-gray-700 hover:text-white'
                                                     }`}
                                                 style={{
                                                     backgroundColor: pathname.startsWith(item.href) ? COLORS.primary : 'transparent'
@@ -395,7 +428,7 @@ const Navbar = () => {
                                                 href={item.href}
                                                 className={`flex justify-between items-center w-full px-4 py-3 text-base font-medium rounded-lg transition-all duration-200 ${pathname.startsWith(item.href)
                                                     ? 'text-white'
-                                                    : 'text-gray-700 hover:text-white hover:bg-blue-600'
+                                                    : 'text-gray-700 hover:text-white'
                                                     }`}
                                                 style={{
                                                     backgroundColor: pathname.startsWith(item.href) ? COLORS.primary : 'transparent'
@@ -406,35 +439,39 @@ const Navbar = () => {
                                             </Link>
                                         )}
                                         {item.hasDropdown && isDropdownOpen === item.name && (
-                                            <div className="bg-gray-50 rounded-lg mt-1">
+                                            <div className="rounded-lg mt-1" style={{
+                                                background: 'rgba(255, 255, 255, 0.7)',
+                                                backdropFilter: 'blur(10px)',
+                                                border: '1px solid rgba(255, 255, 255, 0.3)'
+                                            }}>
                                                 {item.name === 'Flights' && (
                                                     <>
-                                                        <Link href="/flights/one-way" className="block pl-6 pr-4 py-2 text-sm text-gray-600 hover:text-blue-600" onClick={() => setIsMenuOpen(false)}>
+                                                        <Link href="/flights/one-way" className="block pl-6 pr-4 py-2 text-sm text-gray-600 hover:text-blue-600 transition-colors" onClick={() => setIsMenuOpen(false)}>
                                                             One Way
                                                         </Link>
-                                                        <Link href="/flights/round-trip" className="block pl-6 pr-4 py-2 text-sm text-gray-600 hover:text-blue-600" onClick={() => setIsMenuOpen(false)}>
+                                                        <Link href="/flights/round-trip" className="block pl-6 pr-4 py-2 text-sm text-gray-600 hover:text-blue-600 transition-colors" onClick={() => setIsMenuOpen(false)}>
                                                             Round Trip
                                                         </Link>
-                                                        <Link href="/flights/multi-city" className="block pl-6 pr-4 py-2 text-sm text-gray-600 hover:text-blue-600" onClick={() => setIsMenuOpen(false)}>
+                                                        <Link href="/flights/multi-city" className="block pl-6 pr-4 py-2 text-sm text-gray-600 hover:text-blue-600 transition-colors" onClick={() => setIsMenuOpen(false)}>
                                                             Multi City
                                                         </Link>
-                                                        <Link href="/flights/international" className="block pl-6 pr-4 py-2 text-sm text-gray-600 hover:text-blue-600" onClick={() => setIsMenuOpen(false)}>
+                                                        <Link href="/flights/international" className="block pl-6 pr-4 py-2 text-sm text-gray-600 hover:text-blue-600 transition-colors" onClick={() => setIsMenuOpen(false)}>
                                                             International Flights
                                                         </Link>
                                                     </>
                                                 )}
                                                 {item.name === 'Hotels' && (
                                                     <>
-                                                        <Link href="/hotels/search" className="block pl-6 pr-4 py-2 text-sm text-gray-600 hover:text-blue-600" onClick={() => setIsMenuOpen(false)}>
+                                                        <Link href="/hotels/search" className="block pl-6 pr-4 py-2 text-sm text-gray-600 hover:text-blue-600 transition-colors" onClick={() => setIsMenuOpen(false)}>
                                                             Search Hotels
                                                         </Link>
-                                                        <Link href="/hotels/deals" className="block pl-6 pr-4 py-2 text-sm text-gray-600 hover:text-blue-600" onClick={() => setIsMenuOpen(false)}>
+                                                        <Link href="/hotels/deals" className="block pl-6 pr-4 py-2 text-sm text-gray-600 hover:text-blue-600 transition-colors" onClick={() => setIsMenuOpen(false)}>
                                                             Hotel Deals
                                                         </Link>
-                                                        <Link href="/hotels/luxury" className="block pl-6 pr-4 py-2 text-sm text-gray-600 hover:text-blue-600" onClick={() => setIsMenuOpen(false)}>
+                                                        <Link href="/hotels/luxury" className="block pl-6 pr-4 py-2 text-sm text-gray-600 hover:text-blue-600 transition-colors" onClick={() => setIsMenuOpen(false)}>
                                                             Luxury Hotels
                                                         </Link>
-                                                        <Link href="/hotels/budget" className="block pl-6 pr-4 py-2 text-sm text-gray-600 hover:text-blue-600" onClick={() => setIsMenuOpen(false)}>
+                                                        <Link href="/hotels/budget" className="block pl-6 pr-4 py-2 text-sm text-gray-600 hover:text-blue-600 transition-colors" onClick={() => setIsMenuOpen(false)}>
                                                             Budget Hotels
                                                         </Link>
                                                     </>
@@ -463,7 +500,12 @@ const Navbar = () => {
                                         value={language}
                                         onChange={(e) => setLanguage(e.target.value)}
                                         className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2"
-                                        style={{ focusRingColor: COLORS.accentGold }}
+                                        style={{
+                                            background: 'rgba(255, 255, 255, 0.7)',
+                                            backdropFilter: 'blur(10px)',
+                                            border: '1px solid rgba(255, 255, 255, 0.3)',
+                                            focusRingColor: COLORS.accentGold
+                                        }}
                                     >
                                         {languages.map((lang) => (
                                             <option key={lang.code} value={lang.code}>{lang.name}</option>
@@ -476,7 +518,12 @@ const Navbar = () => {
                                         value={currency}
                                         onChange={(e) => setCurrency(e.target.value)}
                                         className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2"
-                                        style={{ focusRingColor: COLORS.accentGold }}
+                                        style={{
+                                            background: 'rgba(255, 255, 255, 0.7)',
+                                            backdropFilter: 'blur(10px)',
+                                            border: '1px solid rgba(255, 255, 255, 0.3)',
+                                            focusRingColor: COLORS.accentGold
+                                        }}
                                     >
                                         {currencies.map((curr) => (
                                             <option key={curr.code} value={curr.code}>{curr.code} {curr.symbol}</option>

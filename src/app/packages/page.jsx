@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import Head from 'next/head';
 import {
     Package, Search, Filter, Heart, Star, MapPin,
@@ -7,31 +7,36 @@ import {
     ArrowRight, TrendingUp, Award, Grid, List,
     AlertCircle, RefreshCw, Bookmark, Share2,
     Plane, Hotel, Mountain, Umbrella, Building, Trees,
-    Sparkles, Zap, Globe, Camera, Compass, ArrowUp
+    Sparkles, Zap, Globe, Camera, Compass, ArrowUp,
+    Menu, Facebook, Twitter, Instagram, Youtube, Mail,
+    Phone, Send, Shield, DollarSign, Map, ChevronLeft,
+    ChevronRight, Info, User, Lock, CreditCard, Wifi,
+    Car, Coffee, Dumbbell, Baby, PawPrint, Smoking,
+    SmokingOff, Wind, Sun, Cloud, CloudRain
 } from 'lucide-react';
 
 // Enhanced color palette with more depth
 const COLORS = {
-    primaryDark: '#1A3A36',      // Darker primary green
-    primary: '#2A5A52',          // Primary green
-    accentGold: '#D4AF37',       // Richer gold
-    accentLight: '#E6C875',      // Lighter gold for highlights
-    backgroundCream: '#F8F5EC',  // Warmer cream background
-    textWhite: '#FFFFFF',        // Pure white
-    textDark: '#222222',         // Darker text for better contrast
-    textMuted: '#666666',        // Muted text color
-    lightAccent: '#F0EAD6',      // Light accent for cards
-    gradientStart: '#2A5A52',    // Gradient start
-    gradientEnd: '#1A3A36',      // Gradient end
-    shadow: 'rgba(0, 0, 0, 0.1)', // Shadow color
-    success: '#28a745',          // Success color
-    danger: '#dc3545',           // Danger color
-    warning: '#ffc107',          // Warning color
-    info: '#17a2b8'              // Info color
+    primaryDark: '#1A3A36',
+    primary: '#2A5A52',
+    accentGold: '#D4AF37',
+    accentLight: '#E6C875',
+    backgroundCream: '#F8F5EC',
+    textWhite: '#FFFFFF',
+    textDark: '#222222',
+    textMuted: '#666666',
+    lightAccent: '#F0EAD6',
+    gradientStart: '#2A5A52',
+    gradientEnd: '#1A3A36',
+    shadow: 'rgba(0, 0, 0, 0.1)',
+    success: '#28a745',
+    danger: '#dc3545',
+    warning: '#ffc107',
+    info: '#17a2b8'
 };
 
 export default function PackagesPage() {
-    // State for packages data (using fake data)
+    // State for packages data
     const [packages, setPackages] = useState([]);
     const [destinations, setDestinations] = useState([]);
     const [activities, setActivities] = useState([]);
@@ -57,6 +62,15 @@ export default function PackagesPage() {
     const [showComparison, setShowComparison] = useState(false);
     const [activeTab, setActiveTab] = useState('all');
     const [showScrollTop, setShowScrollTop] = useState(false);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [newsletterEmail, setNewsletterEmail] = useState('');
+    const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
+    const [showMobileFilters, setShowMobileFilters] = useState(false);
+
+    // Refs for animations
+    const heroRef = useRef(null);
+    const packagesRef = useRef(null);
+    const statsRef = useRef(null);
 
     // State for filters
     const [filters, setFilters] = useState({
@@ -88,9 +102,7 @@ export default function PackagesPage() {
 
     // Initialize with fake data on component mount
     useEffect(() => {
-        // Simulate loading
         setTimeout(() => {
-            // Set fake packages data
             const packagesData = [
                 {
                     id: 1,
@@ -101,6 +113,7 @@ export default function PackagesPage() {
                     discount: 25,
                     duration: '12 days / 11 nights',
                     rating: 4.9,
+                    reviews: 127,
                     image: 'https://picsum.photos/seed/bhutan/400/300.jpg',
                     description: 'Experience the mystical beauty of Bhutan with ancient monasteries and breathtaking landscapes.',
                     inclusions: ['Hotel accommodation', 'Daily breakfast', 'Airport transfers', 'Guided tours', 'Cultural experiences'],
@@ -111,6 +124,12 @@ export default function PackagesPage() {
                     featured: true,
                     trending: true,
                     tags: ['Adventure', 'Cultural', 'Mountain'],
+                    highlights: ['Tiger\'s Nest Monastery', 'Traditional festivals', 'Local cuisine experience'],
+                    accommodation: '3-star hotels',
+                    transportation: 'Private vehicle',
+                    meals: 'Breakfast included',
+                    guide: 'English-speaking guide',
+                    insurance: 'Travel insurance included',
                     itinerary: [
                         {
                             title: 'Arrival in Paro',
@@ -135,6 +154,7 @@ export default function PackagesPage() {
                     discount: 19,
                     duration: '7 days / 6 nights',
                     rating: 4.8,
+                    reviews: 98,
                     image: 'https://picsum.photos/seed/maldives/400/300.jpg',
                     description: 'Explore pristine coastlines and hidden beaches with our expert guides in the Maldives.',
                     inclusions: ['Resort accommodation', 'All meals', 'Snorkeling equipment', 'Boat trips', 'Island hopping'],
@@ -144,6 +164,12 @@ export default function PackagesPage() {
                     group_size: '2-8 people',
                     featured: true,
                     tags: ['Beach', 'Relaxation', 'Water Sports'],
+                    highlights: ['Overwater villa', 'Dolphin watching', 'Sunset fishing'],
+                    accommodation: '5-star resort',
+                    transportation: 'Speedboat transfers',
+                    meals: 'All-inclusive',
+                    guide: 'Resort concierge',
+                    insurance: 'Travel insurance included',
                     itinerary: [
                         {
                             title: 'Arrival in Male',
@@ -168,6 +194,7 @@ export default function PackagesPage() {
                     discount: 20,
                     duration: '5 days / 4 nights',
                     rating: 4.7,
+                    reviews: 76,
                     image: 'https://picsum.photos/seed/bioluminescent/400/300.jpg',
                     description: 'Witness the magical glow of bioluminescent organisms in their natural habitat.',
                     inclusions: ['Hotel accommodation', 'Daily breakfast', 'Bioluminescent tours', 'Kayaking equipment', 'Nature guide'],
@@ -177,6 +204,12 @@ export default function PackagesPage() {
                     group_size: '4-10 people',
                     trending: true,
                     tags: ['Nature', 'Adventure', 'Unique Experience'],
+                    highlights: ['Bioluminescent bay', 'Mangrove forests', 'Night kayaking'],
+                    accommodation: 'Eco-lodge',
+                    transportation: 'Van transfers',
+                    meals: 'Breakfast included',
+                    guide: 'Naturalist guide',
+                    insurance: 'Travel insurance included',
                     itinerary: [
                         {
                             title: 'Arrival in San Juan',
@@ -201,6 +234,7 @@ export default function PackagesPage() {
                     discount: 18,
                     duration: '6 days / 5 nights',
                     rating: 4.9,
+                    reviews: 156,
                     image: 'https://picsum.photos/seed/santorini/400/300.jpg',
                     description: 'Experience the breathtaking sunsets and white-washed buildings of the iconic Greek island.',
                     inclusions: ['Hotel accommodation', 'Daily breakfast', 'Sunset cruise', 'Wine tasting', 'Island tour'],
@@ -210,6 +244,12 @@ export default function PackagesPage() {
                     group_size: '4-12 people',
                     featured: true,
                     tags: ['Romance', 'Culture', 'Beach'],
+                    highlights: ['Oia sunset', 'Wine tasting', 'Caldera cruise'],
+                    accommodation: 'Boutique hotel',
+                    transportation: 'Private transfers',
+                    meals: 'Breakfast included',
+                    guide: 'Local guide',
+                    insurance: 'Travel insurance included',
                     itinerary: [
                         {
                             title: 'Arrival in Santorini',
@@ -234,6 +274,7 @@ export default function PackagesPage() {
                     discount: 21,
                     duration: '8 days / 7 nights',
                     rating: 4.6,
+                    reviews: 89,
                     image: 'https://picsum.photos/seed/amazon/400/300.jpg',
                     description: 'Immerse yourself in the world\'s largest rainforest and discover its incredible biodiversity.',
                     inclusions: ['Jungle lodge accommodation', 'All meals', 'Guided jungle treks', 'Wildlife spotting', 'River cruise'],
@@ -242,6 +283,12 @@ export default function PackagesPage() {
                     destination_type: 'nature',
                     group_size: '6-10 people',
                     tags: ['Adventure', 'Wildlife', 'Nature'],
+                    highlights: ['Wildlife spotting', 'Canopy walk', 'Indigenous village visit'],
+                    accommodation: 'Jungle lodge',
+                    transportation: 'River boat',
+                    meals: 'All meals included',
+                    guide: 'Naturalist guide',
+                    insurance: 'Travel insurance included',
                     itinerary: [
                         {
                             title: 'Arrival in Manaus',
@@ -266,6 +313,7 @@ export default function PackagesPage() {
                     discount: 19,
                     duration: '5 days / 4 nights',
                     rating: 4.8,
+                    reviews: 112,
                     image: 'https://picsum.photos/seed/norway/400/300.jpg',
                     description: 'Chase the spectacular Aurora Borealis in one of the best viewing locations in the world.',
                     inclusions: ['Hotel accommodation', 'Daily breakfast', 'Northern lights tours', 'Snow activities', 'Winter gear'],
@@ -275,6 +323,12 @@ export default function PackagesPage() {
                     group_size: '4-8 people',
                     trending: true,
                     tags: ['Adventure', 'Winter', 'Unique Experience'],
+                    highlights: ['Aurora hunting', 'Dog sledding', 'Reindeer farm visit'],
+                    accommodation: 'Arctic hotel',
+                    transportation: 'Minibus',
+                    meals: 'Breakfast included',
+                    guide: 'Aurora guide',
+                    insurance: 'Travel insurance included',
                     itinerary: [
                         {
                             title: 'Arrival in Tromsø',
@@ -289,23 +343,142 @@ export default function PackagesPage() {
                             description: 'Enjoy dog sledding, snowshoeing, and visiting a Sami reindeer camp.'
                         }
                     ]
+                },
+                {
+                    id: 7,
+                    name: 'Japanese Cultural Journey',
+                    location: 'Tokyo & Kyoto, Japan',
+                    price: 3899,
+                    original_price: 4599,
+                    discount: 15,
+                    duration: '10 days / 9 nights',
+                    rating: 4.9,
+                    reviews: 203,
+                    image: 'https://picsum.photos/seed/japan/400/300.jpg',
+                    description: 'Immerse yourself in the rich culture, ancient traditions, and modern wonders of Japan.',
+                    inclusions: ['Hotel accommodation', 'Daily breakfast', 'Guided city tours', 'Cultural experiences', 'Rail pass'],
+                    availability: 'March - May, October - November',
+                    difficulty: 'Easy',
+                    destination_type: 'city',
+                    group_size: '8-15 people',
+                    featured: true,
+                    tags: ['Culture', 'City', 'Food'],
+                    highlights: ['Tea ceremony', 'Temple visits', 'Bullet train experience'],
+                    accommodation: '4-star hotels',
+                    transportation: 'JR Pass',
+                    meals: 'Breakfast included',
+                    guide: 'English-speaking guide',
+                    insurance: 'Travel insurance included',
+                    itinerary: [
+                        {
+                            title: 'Arrival in Tokyo',
+                            description: 'Arrive at Narita Airport, transfer to your hotel, and enjoy a welcome dinner in Shinjuku.'
+                        },
+                        {
+                            title: 'Tokyo Exploration',
+                            description: 'Visit Tokyo Tower, Asakusa Temple, and experience the bustling Shibuya Crossing.'
+                        },
+                        {
+                            title: 'Kyoto Experience',
+                            description: 'Travel to Kyoto by bullet train, visit Fushimi Inari Shrine, and participate in a tea ceremony.'
+                        }
+                    ]
+                },
+                {
+                    id: 8,
+                    name: 'Safari Adventure',
+                    location: 'Serengeti, Tanzania',
+                    price: 3599,
+                    original_price: 4299,
+                    discount: 16,
+                    duration: '7 days / 6 nights',
+                    rating: 4.8,
+                    reviews: 167,
+                    image: 'https://picsum.photos/seed/safari/400/300.jpg',
+                    description: 'Witness the incredible wildlife of the Serengeti and experience the beauty of the African savanna.',
+                    inclusions: ['Safari lodge accommodation', 'All meals', 'Game drives', 'Wildlife guide', 'Park fees'],
+                    availability: 'June - October',
+                    difficulty: 'Moderate',
+                    destination_type: 'nature',
+                    group_size: '6-10 people',
+                    tags: ['Wildlife', 'Adventure', 'Nature'],
+                    highlights: ['Big Five spotting', 'Great Migration', 'Maasai village visit'],
+                    accommodation: 'Safari lodge',
+                    transportation: '4x4 safari vehicle',
+                    meals: 'All meals included',
+                    guide: 'Professional safari guide',
+                    insurance: 'Travel insurance included',
+                    itinerary: [
+                        {
+                            title: 'Arrival in Arusha',
+                            description: 'Arrive at Kilimanjaro Airport, transfer to your hotel, and enjoy a welcome dinner.'
+                        },
+                        {
+                            title: 'Serengeti National Park',
+                            description: 'Travel to the Serengeti and embark on your first game drive to spot the Big Five.'
+                        },
+                        {
+                            title: 'Ngorongoro Crater',
+                            description: 'Descend into the Ngorongoro Crater for a full day of wildlife viewing.'
+                        }
+                    ]
+                },
+                {
+                    id: 9,
+                    name: 'Mediterranean Island Hopping',
+                    location: 'Greek Islands',
+                    price: 3299,
+                    original_price: 3999,
+                    discount: 18,
+                    duration: '9 days / 8 nights',
+                    rating: 4.7,
+                    reviews: 134,
+                    image: 'https://picsum.photos/seed/greekislands/400/300.jpg',
+                    description: 'Explore the stunning beauty and rich history of the Greek Islands on this island-hopping adventure.',
+                    inclusions: ['Hotel accommodation', 'Daily breakfast', 'Ferry tickets', 'Guided tours', 'Island transfers'],
+                    availability: 'May - October',
+                    difficulty: 'Easy',
+                    destination_type: 'beach',
+                    group_size: '8-16 people',
+                    trending: true,
+                    tags: ['Beach', 'Culture', 'Island'],
+                    highlights: ['Multiple islands', 'Beach hopping', 'Local cuisine'],
+                    accommodation: '3-star hotels',
+                    transportation: 'Ferry & private transfers',
+                    meals: 'Breakfast included',
+                    guide: 'Local guide',
+                    insurance: 'Travel insurance included',
+                    itinerary: [
+                        {
+                            title: 'Arrival in Athens',
+                            description: 'Arrive at Athens Airport, transfer to your hotel, and explore the Plaka district.'
+                        },
+                        {
+                            title: 'Mykonos',
+                            description: 'Travel to Mykonos, explore the charming town, and relax on beautiful beaches.'
+                        },
+                        {
+                            title: 'Santorini',
+                            description: 'Ferry to Santorini, visit Oia for sunset, and explore the island\'s unique villages.'
+                        }
+                    ]
                 }
             ];
 
             setPackages(packagesData);
             setFeaturedPackages(packagesData.filter(pkg => pkg.featured));
 
-            // Set fake destinations data
             setDestinations([
                 { id: 1, name: 'Bhutan', country: 'Bhutan' },
                 { id: 2, name: 'Maldives', country: 'Maldives' },
                 { id: 3, name: 'Puerto Rico', country: 'Puerto Rico' },
                 { id: 4, name: 'Greece', country: 'Greece' },
                 { id: 5, name: 'Brazil', country: 'Brazil' },
-                { id: 6, name: 'Norway', country: 'Norway' }
+                { id: 6, name: 'Norway', country: 'Norway' },
+                { id: 7, name: 'Japan', country: 'Japan' },
+                { id: 8, name: 'Tanzania', country: 'Tanzania' }
             ]);
 
-            // Set fake activities data
             setActivities([
                 { id: 1, name: 'Trekking' },
                 { id: 2, name: 'Cultural Tours' },
@@ -313,7 +486,8 @@ export default function PackagesPage() {
                 { id: 4, name: 'Wildlife Safari' },
                 { id: 5, name: 'Photography' },
                 { id: 6, name: 'Water Sports' },
-                { id: 7, name: 'Northern Lights' }
+                { id: 7, name: 'Northern Lights' },
+                { id: 8, name: 'City Exploration' }
             ]);
 
             setLoading(false);
@@ -346,14 +520,12 @@ export default function PackagesPage() {
     const filteredPackages = useMemo(() => {
         let result = [...packages];
 
-        // Filter by active tab
         if (activeTab === 'featured') {
             result = result.filter(pkg => pkg.featured);
         } else if (activeTab === 'trending') {
             result = result.filter(pkg => pkg.trending);
         }
 
-        // Search filter
         if (searchTerm) {
             result = result.filter(pkg =>
                 pkg.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -363,12 +535,10 @@ export default function PackagesPage() {
             );
         }
 
-        // Price filter
         result = result.filter(pkg =>
             pkg.price >= filters.priceRange[0] && pkg.price <= filters.priceRange[1]
         );
 
-        // Duration filter
         if (filters.duration !== 'any') {
             const [min, max] = filters.duration.split('-').map(d => parseInt(d));
             result = result.filter(pkg => {
@@ -377,19 +547,16 @@ export default function PackagesPage() {
             });
         }
 
-        // Destination filter
         if (filters.destination !== 'any') {
             result = result.filter(pkg =>
                 pkg.location.includes(destinations.find(d => d.id === parseInt(filters.destination))?.name || '')
             );
         }
 
-        // Rating filter
         if (filters.rating > 0) {
             result = result.filter(pkg => pkg.rating >= filters.rating);
         }
 
-        // Sort packages
         switch (sortBy) {
             case 'price-low':
                 result.sort((a, b) => a.price - b.price);
@@ -409,7 +576,6 @@ export default function PackagesPage() {
                 break;
             case 'recommended':
             default:
-                // Keep original order (recommended by backend)
                 break;
         }
 
@@ -460,6 +626,18 @@ export default function PackagesPage() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
+    // Handle newsletter subscription
+    const handleNewsletterSubmit = (e) => {
+        e.preventDefault();
+        if (newsletterEmail) {
+            setNewsletterSubscribed(true);
+            setTimeout(() => {
+                setNewsletterSubscribed(false);
+                setNewsletterEmail('');
+            }, 3000);
+        }
+    };
+
     return (
         <div className="min-h-screen" style={{ backgroundColor: COLORS.backgroundCream }}>
             <Head>
@@ -471,48 +649,55 @@ export default function PackagesPage() {
                 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
             </Head>
 
-            {/* Hero Section with Background Image */}
-            <section className="relative pt-32 pb-20 px-6 overflow-hidden" style={{
-                backgroundColor: COLORS.primaryDark,
-                backgroundImage: 'linear-gradient(rgba(26, 58, 54, 0.8), rgba(26, 58, 54, 0.8)), url("https://picsum.photos/seed/travel/1920/800.jpg")',
+            {/* Hero Section with Glass Morphism Background */}
+            <section ref={heroRef} id="home" className="relative pt-40 pb-20 px-6 overflow-hidden" style={{
+                background: 'linear-gradient(135deg, rgba(26, 58, 54, 0.9), rgba(42, 90, 82, 0.8)), url("https://picsum.photos/seed/travel/1920/800.jpg")',
                 backgroundSize: 'cover',
                 backgroundPosition: 'center'
             }}>
-                <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black opacity-30"></div>
+                <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black opacity-20"></div>
                 <div className="container mx-auto text-center relative z-10">
-                    <h1 className="text-5xl md:text-7xl font-bold mb-6" style={{
-                        color: COLORS.textWhite,
-                        fontFamily: 'Playfair Display, serif'
+                    <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 text-white" style={{
+                        fontFamily: 'Playfair Display, serif',
+                        textShadow: '0 2px 10px rgba(0,0,0,0.2)'
                     }}>
                         Unveil Your Next Great Escape
                     </h1>
-                    <p className="text-xl md:text-2xl mb-10 max-w-3xl mx-auto" style={{
-                        color: COLORS.textWhite,
-                        fontFamily: 'Inter, sans-serif'
+                    <p className="text-lg sm:text-xl md:text-2xl mb-10 max-w-3xl mx-auto text-white" style={{
+                        fontFamily: 'Inter, sans-serif',
+                        textShadow: '0 1px 5px rgba(0,0,0,0.2)'
                     }}>
                         Find the perfect journey for your next adventure, from mountain treks to coastal discoveries
                     </p>
 
-                    {/* Enhanced Search Bar */}
+                    {/* Glass Morphism Search Bar */}
                     <div className="max-w-3xl mx-auto mb-8">
-                        <div className="relative bg-white rounded-full shadow-xl overflow-hidden">
+                        <div className="relative rounded-2xl overflow-hidden shadow-2xl" style={{
+                            background: 'rgba(255, 255, 255, 0.15)',
+                            backdropFilter: 'blur(10px)',
+                            border: '1px solid rgba(255, 255, 255, 0.2)'
+                        }}>
                             <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
-                                <Search className="h-5 w-5 text-gray-400" />
+                                <Search className="h-5 w-5 text-white opacity-80" />
                             </div>
                             <input
                                 type="text"
                                 placeholder="Search for destinations, experiences, or activities..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full pl-12 pr-20 py-4 text-gray-800 focus:outline-none"
+                                className="w-full pl-12 pr-20 py-4 text-white placeholder-white placeholder-opacity-70 bg-transparent focus:outline-none"
                             />
-                            <button className="absolute inset-y-0 right-0 px-6 py-2 m-1 rounded-full font-medium transition" style={{ backgroundColor: COLORS.accentGold, color: COLORS.textDark }}>
+                            <button className="absolute inset-y-0 right-0 px-6 py-2 m-1 rounded-full font-medium transition transform hover:scale-105" style={{
+                                background: 'rgba(255, 255, 255, 0.25)',
+                                backdropFilter: 'blur(5px)',
+                                border: '1px solid rgba(255, 255, 255, 0.3)'
+                            }}>
                                 Search
                             </button>
                         </div>
                     </div>
 
-                    {/* Enhanced Quick Categories */}
+                    {/* Glass Morphism Quick Categories */}
                     <div className="flex flex-wrap justify-center gap-3">
                         {[
                             { name: 'Beach', icon: <Umbrella className="h-4 w-4" /> },
@@ -524,11 +709,12 @@ export default function PackagesPage() {
                         ].map(category => (
                             <button
                                 key={category.name}
-                                className="px-5 py-3 rounded-full text-sm font-medium transition flex items-center space-x-2 hover:shadow-lg transform hover:-translate-y-1"
+                                className="px-4 sm:px-5 py-3 rounded-full text-sm font-medium transition flex items-center space-x-2 hover:shadow-lg transform hover:-translate-y-1"
                                 style={{
-                                    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-                                    color: COLORS.textWhite,
-                                    backdropFilter: 'blur(10px)'
+                                    background: 'rgba(255, 255, 255, 0.15)',
+                                    backdropFilter: 'blur(10px)',
+                                    border: '1px solid rgba(255, 255, 255, 0.2)',
+                                    color: 'white'
                                 }}
                             >
                                 {category.icon}
@@ -546,80 +732,73 @@ export default function PackagesPage() {
                 </div>
             </section>
 
-            {/* Stats Section */}
-            <section className="py-12 px-6" style={{ backgroundColor: COLORS.backgroundCream }}>
+            {/* Glass Morphism Stats Section */}
+            <section ref={statsRef} className="py-12 px-6" style={{ backgroundColor: COLORS.backgroundCream }}>
                 <div className="container mx-auto">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-                        <div className="group">
-                            <div className="text-3xl md:text-4xl font-bold mb-2 transition-transform group-hover:scale-110" style={{ color: COLORS.primaryDark }}>50+</div>
-                            <div className="text-sm md:text-base" style={{ color: COLORS.textMuted }}>Destinations</div>
-                        </div>
-                        <div className="group">
-                            <div className="text-3xl md:text-4xl font-bold mb-2 transition-transform group-hover:scale-110" style={{ color: COLORS.primaryDark }}>200+</div>
-                            <div className="text-sm md:text-base" style={{ color: COLORS.textMuted }}>Unique Experiences</div>
-                        </div>
-                        <div className="group">
-                            <div className="text-3xl md:text-4xl font-bold mb-2 transition-transform group-hover:scale-110" style={{ color: COLORS.primaryDark }}>10K+</div>
-                            <div className="text-sm md:text-base" style={{ color: COLORS.textMuted }}>Happy Travelers</div>
-                        </div>
-                        <div className="group">
-                            <div className="text-3xl md:text-4xl font-bold mb-2 transition-transform group-hover:scale-110" style={{ color: COLORS.primaryDark }}>4.9/5</div>
-                            <div className="text-sm md:text-base" style={{ color: COLORS.textMuted }}>Average Rating</div>
-                        </div>
+                        {[
+                            { value: '50+', label: 'Destinations' },
+                            { value: '200+', label: 'Unique Experiences' },
+                            { value: '10K+', label: 'Happy Travelers' },
+                            { value: '4.9/5', label: 'Average Rating' }
+                        ].map((stat, index) => (
+                            <div key={index} className="group transform transition-all duration-300 hover:scale-105">
+                                <div className="rounded-2xl p-6 shadow-lg transition-all duration-300 hover:shadow-xl" style={{
+                                    background: 'rgba(255, 255, 255, 0.7)',
+                                    backdropFilter: 'blur(10px)',
+                                    border: '1px solid rgba(255, 255, 255, 0.5)'
+                                }}>
+                                    <div className="text-3xl md:text-4xl font-bold mb-2 transition-transform group-hover:scale-110" style={{ color: COLORS.primaryDark }}>{stat.value}</div>
+                                    <div className="text-sm md:text-base" style={{ color: COLORS.textMuted }}>{stat.label}</div>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 </div>
             </section>
 
-            {/* Tabs Section */}
+            {/* Glass Morphism Tabs Section */}
             <section className="py-8 px-6" style={{ backgroundColor: COLORS.backgroundCream }}>
                 <div className="container mx-auto">
                     <div className="flex justify-center mb-8">
-                        <div className="inline-flex rounded-full shadow-md p-1" style={{ backgroundColor: 'white' }}>
-                            <button
-                                onClick={() => setActiveTab('all')}
-                                className={`px-6 py-2 rounded-full font-medium transition ${activeTab === 'all' ? 'text-white' : ''}`}
-                                style={{
-                                    backgroundColor: activeTab === 'all' ? COLORS.primary : 'transparent',
-                                    color: activeTab === 'all' ? 'white' : COLORS.textDark
-                                }}
-                            >
-                                All Journeys
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('featured')}
-                                className={`px-6 py-2 rounded-full font-medium transition ${activeTab === 'featured' ? 'text-white' : ''}`}
-                                style={{
-                                    backgroundColor: activeTab === 'featured' ? COLORS.primary : 'transparent',
-                                    color: activeTab === 'featured' ? 'white' : COLORS.textDark
-                                }}
-                            >
-                                Featured
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('trending')}
-                                className={`px-6 py-2 rounded-full font-medium transition ${activeTab === 'trending' ? 'text-white' : ''}`}
-                                style={{
-                                    backgroundColor: activeTab === 'trending' ? COLORS.primary : 'transparent',
-                                    color: activeTab === 'trending' ? 'white' : COLORS.textDark
-                                }}
-                            >
-                                Trending
-                            </button>
+                        <div className="inline-flex rounded-full shadow-lg p-1" style={{
+                            background: 'rgba(255, 255, 255, 0.7)',
+                            backdropFilter: 'blur(10px)',
+                            border: '1px solid rgba(255, 255, 255, 0.5)'
+                        }}>
+                            {['all', 'featured', 'trending'].map(tab => (
+                                <button
+                                    key={tab}
+                                    onClick={() => setActiveTab(tab)}
+                                    className={`px-4 sm:px-6 py-2 rounded-full font-medium transition transform hover:scale-105 ${activeTab === tab ? 'text-white' : ''}`}
+                                    style={{
+                                        backgroundColor: activeTab === tab ? COLORS.primary : 'transparent',
+                                        color: activeTab === tab ? 'white' : COLORS.textDark
+                                    }}
+                                >
+                                    {tab === 'all' ? 'All Journeys' : tab === 'featured' ? 'Featured' : 'Trending'}
+                                </button>
+                            ))}
                         </div>
                     </div>
                 </div>
             </section>
 
-            {/* Enhanced Filters Section */}
+            {/* Glass Morphism Filters Section */}
             <section className="shadow-sm" style={{ backgroundColor: COLORS.lightAccent }}>
                 <div className="container mx-auto px-4 py-4">
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                             <button
-                                onClick={() => setShowFilters(!showFilters)}
-                                className="flex items-center justify-center sm:justify-start space-x-2 px-4 py-2 rounded-lg transition-all hover:shadow-md active:scale-95"
+                                onClick={() => {
+                                    setShowFilters(!showFilters);
+                                    setShowMobileFilters(!showMobileFilters);
+                                }}
+                                className="flex items-center justify-center sm:justify-start space-x-2 px-4 py-2 rounded-lg transition-all hover:shadow-md active:scale-95 transform"
                                 style={{
-                                    backgroundColor: 'white',
+                                    background: 'rgba(255, 255, 255, 0.7)',
+                                    backdropFilter: 'blur(10px)',
+                                    border: '1px solid rgba(255, 255, 255, 0.5)',
                                     color: COLORS.textDark
                                 }}
                             >
@@ -638,9 +817,11 @@ export default function PackagesPage() {
                                     <select
                                         value={sortBy}
                                         onChange={(e) => setSortBy(e.target.value)}
-                                        className="appearance-none px-3 py-2 pr-8 border rounded-lg focus:outline-none focus:ring-2 focus:ring-opacity-50 bg-white"
+                                        className="appearance-none px-3 py-2 pr-8 border rounded-lg focus:outline-none focus:ring-2 focus:ring-opacity-50"
                                         style={{
-                                            borderColor: COLORS.shadow,
+                                            background: 'rgba(255, 255, 255, 0.7)',
+                                            backdropFilter: 'blur(10px)',
+                                            border: '1px solid rgba(255, 255, 255, 0.5)',
                                             focusRingColor: COLORS.accentGold
                                         }}
                                     >
@@ -658,12 +839,16 @@ export default function PackagesPage() {
 
                             <div className="flex items-center space-x-2">
                                 <span className="text-sm font-medium hidden sm:block" style={{ color: COLORS.textMuted }}>View:</span>
-                                <div className="flex rounded-lg overflow-hidden border" style={{ borderColor: COLORS.shadow }}>
+                                <div className="flex rounded-lg overflow-hidden" style={{
+                                    background: 'rgba(255, 255, 255, 0.7)',
+                                    backdropFilter: 'blur(10px)',
+                                    border: '1px solid rgba(255, 255, 255, 0.5)'
+                                }}>
                                     <button
                                         onClick={() => setViewMode('grid')}
-                                        className={`p-2 transition ${viewMode === 'grid' ? 'bg-opacity-20' : ''}`}
+                                        className={`p-2 transition transform hover:scale-105 ${viewMode === 'grid' ? 'bg-opacity-20' : ''}`}
                                         style={{
-                                            backgroundColor: viewMode === 'grid' ? COLORS.primary : 'white',
+                                            backgroundColor: viewMode === 'grid' ? COLORS.primary : 'transparent',
                                             color: viewMode === 'grid' ? 'white' : COLORS.textDark
                                         }}
                                     >
@@ -671,9 +856,9 @@ export default function PackagesPage() {
                                     </button>
                                     <button
                                         onClick={() => setViewMode('list')}
-                                        className={`p-2 transition ${viewMode === 'list' ? 'bg-opacity-20' : ''}`}
+                                        className={`p-2 transition transform hover:scale-105 ${viewMode === 'list' ? 'bg-opacity-20' : ''}`}
                                         style={{
-                                            backgroundColor: viewMode === 'list' ? COLORS.primary : 'white',
+                                            backgroundColor: viewMode === 'list' ? COLORS.primary : 'transparent',
                                             color: viewMode === 'list' ? 'white' : COLORS.textDark
                                         }}
                                     >
@@ -689,13 +874,20 @@ export default function PackagesPage() {
                         </div>
                     </div>
 
-                    {/* Enhanced Filter Panel */}
+                    {/* Glass Morphism Filter Panel */}
                     {showFilters && (
-                        <div className="mt-4 p-4 rounded-lg shadow-md" style={{ backgroundColor: 'white' }}>
+                        <div className="mt-4 p-4 rounded-lg shadow-md" style={{
+                            background: 'rgba(255, 255, 255, 0.7)',
+                            backdropFilter: 'blur(10px)',
+                            border: '1px solid rgba(255, 255, 255, 0.5)'
+                        }}>
                             <div className="flex justify-between items-center mb-4">
                                 <h3 className="text-lg font-semibold" style={{ color: COLORS.primaryDark }}>Filter Your Journey</h3>
                                 <button
-                                    onClick={() => setShowFilters(false)}
+                                    onClick={() => {
+                                        setShowFilters(false);
+                                        setShowMobileFilters(false);
+                                    }}
                                     className="p-1 rounded-full hover:bg-gray-100 transition"
                                     aria-label="Close filters"
                                 >
@@ -736,9 +928,11 @@ export default function PackagesPage() {
                                         <select
                                             value={filters.duration}
                                             onChange={(e) => setFilters({ ...filters, duration: e.target.value })}
-                                            className="w-full px-3 py-2 pr-8 border rounded-lg focus:outline-none focus:ring-2 focus:ring-opacity-50 appearance-none bg-white"
+                                            className="w-full px-3 py-2 pr-8 border rounded-lg focus:outline-none focus:ring-2 focus:ring-opacity-50 appearance-none"
                                             style={{
-                                                borderColor: COLORS.shadow,
+                                                background: 'rgba(255, 255, 255, 0.7)',
+                                                backdropFilter: 'blur(10px)',
+                                                border: '1px solid rgba(255, 255, 255, 0.5)',
                                                 focusRingColor: COLORS.accentGold
                                             }}
                                         >
@@ -760,9 +954,11 @@ export default function PackagesPage() {
                                         <select
                                             value={filters.destination}
                                             onChange={(e) => setFilters({ ...filters, destination: e.target.value })}
-                                            className="w-full px-3 py-2 pr-8 border rounded-lg focus:outline-none focus:ring-2 focus:ring-opacity-50 appearance-none bg-white"
+                                            className="w-full px-3 py-2 pr-8 border rounded-lg focus:outline-none focus:ring-2 focus:ring-opacity-50 appearance-none"
                                             style={{
-                                                borderColor: COLORS.shadow,
+                                                background: 'rgba(255, 255, 255, 0.7)',
+                                                backdropFilter: 'blur(10px)',
+                                                border: '1px solid rgba(255, 255, 255, 0.5)',
                                                 focusRingColor: COLORS.accentGold
                                             }}
                                         >
@@ -784,7 +980,7 @@ export default function PackagesPage() {
                                             <button
                                                 key={rating}
                                                 onClick={() => setFilters({ ...filters, rating })}
-                                                className={`p-1 transition ${rating <= filters.rating ? 'text-yellow-400' : 'text-gray-300 hover:text-yellow-200'}`}
+                                                className={`p-1 transition transform hover:scale-110 ${rating <= filters.rating ? 'text-yellow-400' : 'text-gray-300 hover:text-yellow-200'}`}
                                                 aria-label={`Set minimum rating to ${rating} stars`}
                                             >
                                                 <Star className="h-5 w-5 fill-current" />
@@ -850,11 +1046,12 @@ export default function PackagesPage() {
                                         accommodation: 'any',
                                         transportation: 'any'
                                     })}
-                                    className="text-sm font-medium transition px-4 py-2 rounded-lg hover:shadow-md active:scale-95"
+                                    className="text-sm font-medium transition px-4 py-2 rounded-lg hover:shadow-md active:scale-95 transform"
                                     style={{
                                         color: COLORS.primaryDark,
-                                        backgroundColor: 'white',
-                                        border: `1px solid ${COLORS.shadow}`
+                                        background: 'rgba(255, 255, 255, 0.7)',
+                                        backdropFilter: 'blur(10px)',
+                                        border: '1px solid rgba(255, 255, 255, 0.5)'
                                     }}
                                 >
                                     Reset All Filters
@@ -866,9 +1063,9 @@ export default function PackagesPage() {
             </section>
 
             {/* Signature Journeys Section */}
-            <section className="container mx-auto px-4 py-12">
+            <section ref={packagesRef} id="packages" className="container mx-auto px-4 py-12">
                 <div className="text-center mb-12">
-                    <h2 className="text-4xl md:text-5xl font-bold mb-4" style={{
+                    <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4" style={{
                         color: COLORS.primaryDark,
                         fontFamily: 'Playfair Display, serif'
                     }}>
@@ -928,15 +1125,19 @@ export default function PackagesPage() {
                 ) : (
                     <>
                         {viewMode === 'grid' ? (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
                                 {paginatedPackages.map(pkg => (
-                                    <div key={pkg.id} className="rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 group relative">
+                                    <div key={pkg.id} className="group relative overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2" style={{
+                                        background: 'rgba(255, 255, 255, 0.7)',
+                                        backdropFilter: 'blur(10px)',
+                                        border: '1px solid rgba(255, 255, 255, 0.5)'
+                                    }}>
                                         <div className="relative h-64 overflow-hidden">
                                             <img src={pkg.image} alt={pkg.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                                             <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60"></div>
 
                                             {pkg.discount > 0 && (
-                                                <div className="absolute top-4 left-4 text-white px-3 py-1 rounded-md text-sm font-semibold shadow-lg" style={{ backgroundColor: COLORS.danger }}>
+                                                <div className="absolute top-4 left-4 text-white px-3 py-1 rounded-md text-sm font-semibold shadow-lg animate-pulse" style={{ backgroundColor: COLORS.danger }}>
                                                     {pkg.discount}% OFF
                                                 </div>
                                             )}
@@ -965,7 +1166,7 @@ export default function PackagesPage() {
                                             </div>
                                         </div>
 
-                                        <div className="p-6 bg-white">
+                                        <div className="p-6">
                                             <div className="flex items-center justify-between mb-2">
                                                 <h3 className="text-xl font-semibold" style={{ color: COLORS.primaryDark }}>{pkg.name}</h3>
                                             </div>
@@ -1015,21 +1216,21 @@ export default function PackagesPage() {
                                                 <div className="flex space-x-2">
                                                     <button
                                                         onClick={() => toggleWishlist(pkg.id)}
-                                                        className="p-2 rounded-full transition hover:bg-gray-100"
+                                                        className="p-2 rounded-full transition hover:bg-gray-100 transform hover:scale-110"
                                                         style={{ color: wishlist.includes(pkg.id) ? COLORS.danger : COLORS.textMuted }}
                                                     >
                                                         <Heart className={`h-4 w-4 ${wishlist.includes(pkg.id) ? 'fill-current' : ''}`} />
                                                     </button>
                                                     <button
                                                         onClick={() => toggleComparison(pkg.id)}
-                                                        className="p-2 rounded-full transition hover:bg-gray-100"
+                                                        className="p-2 rounded-full transition hover:bg-gray-100 transform hover:scale-110"
                                                         style={{ color: comparisonList.includes(pkg.id) ? COLORS.accentGold : COLORS.textMuted }}
                                                     >
                                                         <Grid className="h-4 w-4" />
                                                     </button>
                                                     <button
                                                         onClick={() => viewPackageDetails(pkg)}
-                                                        className="px-3 py-2 rounded-lg font-medium transition hover:shadow-md"
+                                                        className="px-3 py-2 rounded-lg font-medium transition hover:shadow-md transform hover:scale-105"
                                                         style={{ backgroundColor: COLORS.accentGold, color: COLORS.textDark }}
                                                     >
                                                         View
@@ -1043,7 +1244,11 @@ export default function PackagesPage() {
                         ) : (
                             <div className="space-y-6">
                                 {paginatedPackages.map(pkg => (
-                                    <div key={pkg.id} className="rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 bg-white">
+                                    <div key={pkg.id} className="rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300" style={{
+                                        background: 'rgba(255, 255, 255, 0.7)',
+                                        backdropFilter: 'blur(10px)',
+                                        border: '1px solid rgba(255, 255, 255, 0.5)'
+                                    }}>
                                         <div className="flex flex-col md:flex-row">
                                             <div className="md:w-1/3 h-64 md:h-auto relative">
                                                 <img src={pkg.image} alt={pkg.name} className="w-full h-full object-cover" />
@@ -1136,21 +1341,29 @@ export default function PackagesPage() {
                                                     <div className="flex space-x-2">
                                                         <button
                                                             onClick={() => toggleWishlist(pkg.id)}
-                                                            className="p-2 border rounded-lg hover:bg-gray-50 transition"
-                                                            style={{ borderColor: 'rgba(0, 0, 0, 0.1)', color: wishlist.includes(pkg.id) ? COLORS.danger : COLORS.textMuted }}
+                                                            className="p-2 rounded-lg transition transform hover:scale-110"
+                                                            style={{
+                                                                background: 'rgba(255, 255, 255, 0.5)',
+                                                                border: '1px solid rgba(255, 255, 255, 0.3)',
+                                                                color: wishlist.includes(pkg.id) ? COLORS.danger : COLORS.textMuted
+                                                            }}
                                                         >
                                                             <Heart className={`h-4 w-4 ${wishlist.includes(pkg.id) ? 'fill-current' : ''}`} />
                                                         </button>
                                                         <button
                                                             onClick={() => toggleComparison(pkg.id)}
-                                                            className="p-2 border rounded-lg hover:bg-gray-50 transition"
-                                                            style={{ borderColor: 'rgba(0, 0, 0, 0.1)', color: comparisonList.includes(pkg.id) ? COLORS.accentGold : COLORS.textMuted }}
+                                                            className="p-2 rounded-lg transition transform hover:scale-110"
+                                                            style={{
+                                                                background: 'rgba(255, 255, 255, 0.5)',
+                                                                border: '1px solid rgba(255, 255, 255, 0.3)',
+                                                                color: comparisonList.includes(pkg.id) ? COLORS.accentGold : COLORS.textMuted
+                                                            }}
                                                         >
                                                             <Grid className="h-4 w-4" />
                                                         </button>
                                                         <button
                                                             onClick={() => viewPackageDetails(pkg)}
-                                                            className="px-4 py-2 rounded-lg font-medium transition hover:shadow-md"
+                                                            className="px-4 py-2 rounded-lg font-medium transition hover:shadow-md transform hover:scale-105"
                                                             style={{ backgroundColor: COLORS.accentGold, color: COLORS.textDark }}
                                                         >
                                                             View Details
@@ -1171,21 +1384,26 @@ export default function PackagesPage() {
                                     <button
                                         onClick={() => handlePageChange(currentPage - 1)}
                                         disabled={currentPage === 1}
-                                        className="p-2 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition"
-                                        style={{ backgroundColor: 'white', color: COLORS.textMuted }}
+                                        className="p-2 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition transform hover:scale-110"
+                                        style={{
+                                            background: 'rgba(255, 255, 255, 0.7)',
+                                            backdropFilter: 'blur(10px)',
+                                            border: '1px solid rgba(255, 255, 255, 0.5)',
+                                            color: COLORS.textMuted
+                                        }}
                                     >
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                                            <path fillRule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z" />
-                                        </svg>
+                                        <ChevronLeft className="h-5 w-5" />
                                     </button>
 
                                     {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
                                         <button
                                             key={page}
                                             onClick={() => handlePageChange(page)}
-                                            className="px-3 py-1 rounded-lg font-medium transition"
+                                            className="px-3 py-1 rounded-lg font-medium transition transform hover:scale-110"
                                             style={{
-                                                backgroundColor: currentPage === page ? COLORS.primary : 'white',
+                                                backgroundColor: currentPage === page ? COLORS.primary : 'rgba(255, 255, 255, 0.7)',
+                                                backdropFilter: 'blur(10px)',
+                                                border: '1px solid rgba(255, 255, 255, 0.5)',
                                                 color: currentPage === page ? 'white' : COLORS.textMuted
                                             }}
                                         >
@@ -1196,12 +1414,15 @@ export default function PackagesPage() {
                                     <button
                                         onClick={() => handlePageChange(currentPage + 1)}
                                         disabled={currentPage === totalPages}
-                                        className="p-2 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition"
-                                        style={{ backgroundColor: 'white', color: COLORS.textMuted }}
+                                        className="p-2 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition transform hover:scale-110"
+                                        style={{
+                                            background: 'rgba(255, 255, 255, 0.7)',
+                                            backdropFilter: 'blur(10px)',
+                                            border: '1px solid rgba(255, 255, 255, 0.5)',
+                                            color: COLORS.textMuted
+                                        }}
                                     >
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                                            <path fillRule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z" />
-                                        </svg>
+                                        <ChevronRight className="h-5 w-5" />
                                     </button>
                                 </div>
                             </div>
@@ -1210,7 +1431,7 @@ export default function PackagesPage() {
                 )}
             </section>
 
-            {/* Testimonials Section */}
+            {/* Glass Morphism Testimonials Section */}
             <section className="py-16 px-6" style={{ backgroundColor: COLORS.lightAccent }}>
                 <div className="container mx-auto">
                     <div className="text-center mb-12">
@@ -1249,7 +1470,11 @@ export default function PackagesPage() {
                                 avatar: "https://picsum.photos/seed/avatar3/100/100.jpg"
                             }
                         ].map((testimonial, index) => (
-                            <div key={index} className="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow">
+                            <div key={index} className="rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow" style={{
+                                background: 'rgba(255, 255, 255, 0.7)',
+                                backdropFilter: 'blur(10px)',
+                                border: '1px solid rgba(255, 255, 255, 0.5)'
+                            }}>
                                 <div className="flex items-center mb-4">
                                     <img src={testimonial.avatar} alt={testimonial.name} className="w-12 h-12 rounded-full mr-4" />
                                     <div>
@@ -1269,48 +1494,79 @@ export default function PackagesPage() {
                 </div>
             </section>
 
-            {/* CTA Section */}
+            {/* Glass Morphism CTA Section */}
             <section className="py-16 px-6" style={{
-                backgroundColor: COLORS.primaryDark,
-                backgroundImage: 'linear-gradient(rgba(26, 58, 54, 0.9), rgba(26, 58, 54, 0.9)), url("https://picsum.photos/seed/cta/1920/600.jpg")',
+                background: 'linear-gradient(135deg, rgba(26, 58, 54, 0.9), rgba(42, 90, 82, 0.8)), url("https://picsum.photos/seed/cta/1920/600.jpg")',
                 backgroundSize: 'cover',
                 backgroundPosition: 'center'
             }}>
                 <div className="container mx-auto text-center">
-                    <h2 className="text-3xl md:text-4xl font-bold mb-4" style={{
-                        color: COLORS.textWhite,
-                        fontFamily: 'Playfair Display, serif'
+                    <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white" style={{
+                        fontFamily: 'Playfair Display, serif',
+                        textShadow: '0 2px 10px rgba(0,0,0,0.2)'
                     }}>
                         Ready for Your Next Adventure?
                     </h2>
-                    <p className="text-xl mb-8 max-w-2xl mx-auto" style={{ color: COLORS.textWhite }}>
+                    <p className="text-xl mb-8 max-w-2xl mx-auto text-white" style={{
+                        textShadow: '0 1px 5px rgba(0,0,0,0.2)'
+                    }}>
                         Join our newsletter to receive exclusive deals, travel tips, and inspiration for your next journey
                     </p>
                     <div className="max-w-md mx-auto">
-                        <div className="flex flex-col sm:flex-row gap-4">
+                        <form onSubmit={handleNewsletterSubmit} className="flex flex-col sm:flex-row gap-4">
                             <input
                                 type="email"
                                 placeholder="Enter your email address"
+                                value={newsletterEmail}
+                                onChange={(e) => setNewsletterEmail(e.target.value)}
                                 className="flex-1 px-4 py-3 rounded-lg focus:outline-none"
+                                style={{
+                                    background: 'rgba(255, 255, 255, 0.15)',
+                                    backdropFilter: 'blur(10px)',
+                                    border: '1px solid rgba(255, 255, 255, 0.2)',
+                                    color: 'white'
+                                }}
+                                required
                             />
-                            <button className="px-6 py-3 rounded-lg font-medium transition hover:shadow-lg transform hover:-translate-y-1" style={{ backgroundColor: COLORS.accentGold, color: COLORS.textDark }}>
+                            <button
+                                type="submit"
+                                className="px-6 py-3 rounded-lg font-medium transition hover:shadow-lg transform hover:-translate-y-1"
+                                style={{
+                                    background: 'rgba(255, 255, 255, 0.25)',
+                                    backdropFilter: 'blur(5px)',
+                                    border: '1px solid rgba(255, 255, 255, 0.3)',
+                                    color: 'white'
+                                }}
+                            >
                                 Subscribe
                             </button>
-                        </div>
+                        </form>
+                        {newsletterSubscribed && (
+                            <p className="mt-4 text-green-400">Thank you for subscribing!</p>
+                        )}
                     </div>
                 </div>
             </section>
 
-            {/* Enhanced Package Details Modal */}
+            {/* Glass Morphism Package Details Modal */}
             {showPackageDetails && selectedPackage && (
                 <div className="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
-                    <div className="rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto bg-white">
+                    <div className="rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto" style={{
+                        background: 'rgba(255, 255, 255, 0.9)',
+                        backdropFilter: 'blur(20px)',
+                        border: '1px solid rgba(255, 255, 255, 0.5)'
+                    }}>
                         <div className="relative h-64 md:h-80">
                             <img src={selectedPackage.image} alt={selectedPackage.name} className="w-full h-full object-cover" />
                             <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60"></div>
                             <button
                                 onClick={() => setShowPackageDetails(false)}
-                                className="absolute top-4 right-4 p-2 rounded-full shadow-lg bg-white"
+                                className="absolute top-4 right-4 p-2 rounded-full shadow-lg"
+                                style={{
+                                    background: 'rgba(255, 255, 255, 0.7)',
+                                    backdropFilter: 'blur(10px)',
+                                    border: '1px solid rgba(255, 255, 255, 0.5)'
+                                }}
                             >
                                 <X className="h-5 w-5" style={{ color: COLORS.textDark }} />
                             </button>
@@ -1344,26 +1600,22 @@ export default function PackagesPage() {
                             </div>
 
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                                <div className="text-center p-3 rounded-lg" style={{ backgroundColor: COLORS.lightAccent }}>
-                                    <Clock className="h-6 w-6 mx-auto mb-1" style={{ color: COLORS.accentGold }} />
-                                    <p className="text-sm mb-1" style={{ color: COLORS.textMuted }}>Duration</p>
-                                    <p className="font-semibold" style={{ color: COLORS.primaryDark }}>{selectedPackage.duration}</p>
-                                </div>
-                                <div className="text-center p-3 rounded-lg" style={{ backgroundColor: COLORS.lightAccent }}>
-                                    <Users className="h-6 w-6 mx-auto mb-1" style={{ color: COLORS.accentGold }} />
-                                    <p className="text-sm mb-1" style={{ color: COLORS.textMuted }}>Group Size</p>
-                                    <p className="font-semibold" style={{ color: COLORS.primaryDark }}>{selectedPackage.group_size}</p>
-                                </div>
-                                <div className="text-center p-3 rounded-lg" style={{ backgroundColor: COLORS.lightAccent }}>
-                                    <Calendar className="h-6 w-6 mx-auto mb-1" style={{ color: COLORS.accentGold }} />
-                                    <p className="text-sm mb-1" style={{ color: COLORS.textMuted }}>Availability</p>
-                                    <p className="font-semibold" style={{ color: COLORS.primaryDark }}>{selectedPackage.availability}</p>
-                                </div>
-                                <div className="text-center p-3 rounded-lg" style={{ backgroundColor: COLORS.lightAccent }}>
-                                    <Award className="h-6 w-6 mx-auto mb-1" style={{ color: COLORS.accentGold }} />
-                                    <p className="text-sm mb-1" style={{ color: COLORS.textMuted }}>Difficulty</p>
-                                    <p className="font-semibold" style={{ color: COLORS.primaryDark }}>{selectedPackage.difficulty}</p>
-                                </div>
+                                {[
+                                    { icon: <Clock className="h-6 w-6 mx-auto mb-1" style={{ color: COLORS.accentGold }} />, label: 'Duration', value: selectedPackage.duration },
+                                    { icon: <Users className="h-6 w-6 mx-auto mb-1" style={{ color: COLORS.accentGold }} />, label: 'Group Size', value: selectedPackage.group_size },
+                                    { icon: <Calendar className="h-6 w-6 mx-auto mb-1" style={{ color: COLORS.accentGold }} />, label: 'Availability', value: selectedPackage.availability },
+                                    { icon: <Award className="h-6 w-6 mx-auto mb-1" style={{ color: COLORS.accentGold }} />, label: 'Difficulty', value: selectedPackage.difficulty }
+                                ].map((item, index) => (
+                                    <div key={index} className="text-center p-3 rounded-lg" style={{
+                                        background: 'rgba(255, 255, 255, 0.7)',
+                                        backdropFilter: 'blur(10px)',
+                                        border: '1px solid rgba(255, 255, 255, 0.5)'
+                                    }}>
+                                        {item.icon}
+                                        <p className="text-sm mb-1" style={{ color: COLORS.textMuted }}>{item.label}</p>
+                                        <p className="font-semibold" style={{ color: COLORS.primaryDark }}>{item.value}</p>
+                                    </div>
+                                ))}
                             </div>
 
                             <div className="mb-6">
@@ -1415,15 +1667,23 @@ export default function PackagesPage() {
                                 <div className="flex space-x-2">
                                     <button
                                         onClick={() => toggleWishlist(selectedPackage.id)}
-                                        className="p-2 border rounded-lg hover:bg-gray-50 transition"
-                                        style={{ borderColor: 'rgba(0, 0, 0, 0.1)', color: wishlist.includes(selectedPackage.id) ? COLORS.danger : COLORS.textMuted }}
+                                        className="p-2 rounded-lg transition transform hover:scale-110"
+                                        style={{
+                                            background: 'rgba(255, 255, 255, 0.5)',
+                                            border: '1px solid rgba(255, 255, 255, 0.3)',
+                                            color: wishlist.includes(selectedPackage.id) ? COLORS.danger : COLORS.textMuted
+                                        }}
                                     >
                                         <Heart className={`h-5 w-5 ${wishlist.includes(selectedPackage.id) ? 'fill-current' : ''}`} />
                                     </button>
                                     <button
                                         onClick={() => toggleComparison(selectedPackage.id)}
-                                        className="p-2 border rounded-lg hover:bg-gray-50 transition"
-                                        style={{ borderColor: 'rgba(0, 0, 0, 0.1)', color: comparisonList.includes(selectedPackage.id) ? COLORS.accentGold : COLORS.textMuted }}
+                                        className="p-2 rounded-lg transition transform hover:scale-110"
+                                        style={{
+                                            background: 'rgba(255, 255, 255, 0.5)',
+                                            border: '1px solid rgba(255, 255, 255, 0.3)',
+                                            color: comparisonList.includes(selectedPackage.id) ? COLORS.accentGold : COLORS.textMuted
+                                        }}
                                     >
                                         <Grid className="h-5 w-5" />
                                     </button>
@@ -1437,15 +1697,23 @@ export default function PackagesPage() {
                 </div>
             )}
 
-            {/* Enhanced Package Comparison Modal */}
+            {/* Glass Morphism Package Comparison Modal */}
             {showComparison && (
                 <div className="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
-                    <div className="rounded-xl max-w-6xl w-full max-h-[90vh] overflow-y-auto bg-white">
+                    <div className="rounded-2xl max-w-6xl w-full max-h-[90vh] overflow-y-auto" style={{
+                        background: 'rgba(255, 255, 255, 0.9)',
+                        backdropFilter: 'blur(20px)',
+                        border: '1px solid rgba(255, 255, 255, 0.5)'
+                    }}>
                         <div className="p-6 border-b flex justify-between items-center" style={{ borderColor: 'rgba(0, 0, 0, 0.1)' }}>
                             <h2 className="text-2xl font-bold" style={{ color: COLORS.primaryDark }}>Compare Journeys</h2>
                             <button
                                 onClick={() => setShowComparison(false)}
-                                className="p-2 hover:bg-gray-100 rounded-full"
+                                className="p-2 rounded-full hover:bg-gray-100"
+                                style={{
+                                    background: 'rgba(255, 255, 255, 0.5)',
+                                    border: '1px solid rgba(255, 255, 255, 0.3)'
+                                }}
                             >
                                 <X className="h-5 w-5" style={{ color: COLORS.textDark }} />
                             </button>
@@ -1580,12 +1848,17 @@ export default function PackagesPage() {
                 </div>
             )}
 
-            {/* Scroll to Top Button */}
+            {/* Glass Morphism Scroll to Top Button */}
             {showScrollTop && (
                 <button
                     onClick={scrollToTop}
                     className="fixed bottom-8 right-8 p-3 rounded-full shadow-lg transition-all duration-300 hover:shadow-xl transform hover:-translate-y-1"
-                    style={{ backgroundColor: COLORS.accentGold, color: COLORS.textDark }}
+                    style={{
+                        background: 'rgba(255, 255, 255, 0.7)',
+                        backdropFilter: 'blur(10px)',
+                        border: '1px solid rgba(255, 255, 255, 0.5)',
+                        color: COLORS.primaryDark
+                    }}
                 >
                     <ArrowUp className="h-5 w-5" />
                 </button>
