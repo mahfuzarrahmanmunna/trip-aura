@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 // Enhanced color palette with more depth
-const COLORS = {
+export const COLORS = {
     primaryDark: '#1A3A36',
     primary: '#2A5A52',
     accentGold: '#D4AF37',
