@@ -324,6 +324,8 @@ export default function WarehousePage() {
                     </div>
                 )}
             </div>
+
+            
         </div>
     );
 }
