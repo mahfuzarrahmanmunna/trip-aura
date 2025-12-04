@@ -120,7 +120,7 @@ export default function WhyChooseUsSection() {
             id="why-choose"
             className="relative p-28 overflow-hidden"
             style={{
-                background: `linear-gradient(145deg, ${COLORS.gradientStart}, ${COLORS.gradientEnd})`,
+                background: `linear-gradient(145deg, ${COLORS.primary}, ${COLORS.gradientEnd})`,
             }}
         >
             {/* Premium Aurora Background */}
@@ -150,7 +150,7 @@ export default function WhyChooseUsSection() {
                         textShadow: "0 6px 25px rgba(0,0,0,0.35)",
                     }}
                 >
-                    Why Choose Tripora?
+                    Why Choose TopTrip?
                 </motion.h2>
 
                 <motion.p
