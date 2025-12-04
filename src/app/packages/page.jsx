@@ -32,7 +32,8 @@ export const COLORS = {
     success: '#28a745',
     danger: '#dc3545',
     warning: '#ffc107',
-    info: '#17a2b8'
+    info: '#17a2b8',
+    primaryLight: 'rgba(149, 197, 189, 1)'
 };
 
 export default function PackagesPage() {

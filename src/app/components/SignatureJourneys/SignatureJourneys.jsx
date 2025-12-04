@@ -39,7 +39,7 @@ const SignatureJourneys = () => {
                     transition={{ duration: 0.8 }}
                     className="text-center mb-16"
                 >
-                    <h2 className="text-4xl md:text-6xl font-extrabold mb-4 tracking-tight" style={{ color: COLORS.primaryDark }}>
+                    <h2 className="text-3xl md:text-5xl font-extrabold mb-4 tracking-tight" style={{ color: COLORS.primaryDark }}>
                         Signature Journeys
                     </h2>
                     <p className="max-w-2xl mx-auto text-lg" style={{ color: COLORS.primaryDark }}>
