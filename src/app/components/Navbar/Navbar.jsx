@@ -179,10 +179,17 @@ const Navbar = () => {
                     <div className="flex justify-between items-center">
                         {/* Logo */}
                         <div className="flex items-center">
-                            <Link href="/" className="flex items-center">
-                                <img src="https://i.ibb.co.com/q3Xbz9Pt/trip-aura.png" alt="" className='h-16' />
+                            <Link href="/" className="flex items-center group">
+                                <div className="ml-4 rounded-2xl shadow-[8px_8px_20px_#d9d9d9,-8px_-8px_20px_#ffffff] transition-all duration-300 group-hover:shadow-[5px_5px_14px_#d3d3d3,-5px_-5px_14px_#ffffff]">
+                                    <img
+                                        src="/Icon.jpeg"
+                                        alt="Logo"
+                                        className="h-14 w-14 object-cover rounded-xl transition-all duration-300 group-hover:scale-105"
+                                    />
+                                </div>
                             </Link>
                         </div>
+
 
                         {/* Desktop navigation */}
                         <div className="hidden lg:flex items-center space-x-1">
