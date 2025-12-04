@@ -10,6 +10,7 @@ import {
     Trees, Sun, Cloud, Navigation
 } from 'lucide-react';
 import { MapPin } from 'lucide-react';
+import GoogleLoginButton from '../components/GoogleLoginButton/GoogleLoginButton';
 
 // Dynamically import Lottie to avoid SSR issues
 const Lottie = dynamic(() => import('lottie-react'), { ssr: false });
@@ -736,6 +737,18 @@ export default function LoginPage() {
                                                 </>
                                             )}
                                         </button>
+
+                                        {/* Divider */}
+                                        <div className="relative my-6">
+                                            <div className="absolute inset-0 flex items-center">
+                                                <div className="w-full border-t border-white/20"></div>
+                                            </div>
+                                            <div className="relative flex justify-center text-sm">
+                                                <span className="px-4 backdrop-blur-md bg-white/10 text-gray-700/60 rounded-full border-2 border-white/40">OR</span>
+                                            </div>
+                                        </div>
+
+                                        <GoogleLoginButton />
                                     </form>
                                 ) : (
                                     /* Success Message with Lottie */

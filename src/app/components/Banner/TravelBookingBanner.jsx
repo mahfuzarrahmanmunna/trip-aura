@@ -6,25 +6,25 @@ import {
     Clock, TrendingUp, Award, Heart, Filter, Grid, List,
     Wifi, Car, Coffee, Dumbbell, Utensils, ChevronLeft,
     ChevronRight, User, Luggage, Sun, Hotel, Map, X, Info,
-    Baby, Settings, RefreshCw, Check, Diamond, Crown
+    Baby, Settings, RefreshCw, Check, Diamond, Crown, AlertCircle
 } from 'lucide-react';
 
 // Color palette from the provided document
 const COLORS = {
-    primaryDark: '#1C413E',      // Primary Dark Green
-    primary: '#1E433C',          // Alternative Dark Green
-    accentGold: '#CDB07B',       // Accent Gold/Bronze
-    accentLight: '#D4AF37',      // Lighter accent gold
-    backgroundCream: '#FAF8F1',  // Background Cream
-    textWhite: '#FFFFFF',        // Headline/Body Text
-    textDark: '#333333',         // Dark text for contrast
-    textMuted: '#666666',        // Muted text color
-    lightAccent: '#F5F5F5',      // Light accent for cards
-    shadow: 'rgba(0, 0, 0, 0.15)', // Shadow color
-    success: '#28a745',          // Success color
-    danger: '#dc3545',           // Danger color
-    warning: '#ffc107',          // Warning color
-    info: '#17a2b8'              // Info color
+    primaryDark: '#1C413E',      
+    primary: '#1E433C',          
+    accentGold: '#CDB07B',       
+    accentLight: '#D4AF37',      
+    backgroundCream: '#FAF8F1',  
+    textWhite: '#FFFFFF',        
+    textDark: '#333333',         
+    textMuted: '#666666',        
+    lightAccent: '#F5F5F5',      
+    shadow: 'rgba(0, 0, 0, 0.15)', 
+    success: '#28a745',          
+    danger: '#dc3545',           
+    warning: '#ffc107',          
+    info: '#17a2b8'              
 };
 
 export default function TravelBookingBanner() {
@@ -60,6 +60,10 @@ export default function TravelBookingBanner() {
     const [seatPreference, setSeatPreference] = useState('any');
     const [selectedHotelStars, setSelectedHotelStars] = useState(5);
     const [holidayType, setHolidayType] = useState('luxury');
+    const [searchError, setSearchError] = useState('');
+    const [isSearching, setIsSearching] = useState(false);
+    const [searchResults, setSearchResults] = useState(null);
+    const [showResults, setShowResults] = useState(false);
     const dropdownRef = useRef(null);
 
     // City data
@@ -100,6 +104,162 @@ export default function TravelBookingBanner() {
         { id: 6, name: 'Paris', country: 'France', price: 2299, rating: 4.8, luxury: true },
         { id: 7, name: 'Tokyo', country: 'Japan', price: 2799, rating: 4.9, luxury: true },
         { id: 8, name: 'Seychelles', country: 'Seychelles', price: 3299, rating: 4.9, luxury: true }
+    ];
+
+    // Sample flight results
+    const sampleFlightResults = [
+        {
+            id: 1,
+            airline: 'Emirates',
+            airlineCode: 'EK',
+            flightNumber: 'EK585',
+            departure: {
+                airport: 'DAC',
+                city: 'Dhaka',
+                time: '09:45',
+                terminal: '1'
+            },
+            arrival: {
+                airport: 'DXB',
+                city: 'Dubai',
+                time: '13:30',
+                terminal: '3'
+            },
+            duration: '4h 45m',
+            price: 1250,
+            class: 'Business',
+            stops: 0,
+            baggage: '2 pieces',
+            amenities: ['WiFi', 'Meal', 'Entertainment', 'Lounge Access']
+        },
+        {
+            id: 2,
+            airline: 'Qatar Airways',
+            airlineCode: 'QR',
+            flightNumber: 'QR638',
+            departure: {
+                airport: 'DAC',
+                city: 'Dhaka',
+                time: '14:20',
+                terminal: '1'
+            },
+            arrival: {
+                airport: 'DOH',
+                city: 'Doha',
+                time: '17:45',
+                terminal: '1'
+            },
+            duration: '5h 25m',
+            price: 1180,
+            class: 'Business',
+            stops: 0,
+            baggage: '2 pieces',
+            amenities: ['WiFi', 'Meal', 'Entertainment', 'Lounge Access']
+        },
+        {
+            id: 3,
+            airline: 'Singapore Airlines',
+            airlineCode: 'SQ',
+            flightNumber: 'SQ447',
+            departure: {
+                airport: 'DAC',
+                city: 'Dhaka',
+                time: '23:50',
+                terminal: '1'
+            },
+            arrival: {
+                airport: 'SIN',
+                city: 'Singapore',
+                time: '06:15',
+                terminal: '3'
+            },
+            duration: '4h 25m',
+            price: 1450,
+            class: 'Business',
+            stops: 0,
+            baggage: '2 pieces',
+            amenities: ['WiFi', 'Meal', 'Entertainment', 'Lounge Access', 'Priority Boarding']
+        }
+    ];
+
+    // Sample hotel results
+    const sampleHotelResults = [
+        {
+            id: 1,
+            name: 'The Ritz-Carlton',
+            location: 'Downtown Dubai',
+            rating: 4.9,
+            stars: 5,
+            price: 450,
+            image: 'https://picsum.photos/seed/hotel1/400/300.jpg',
+            amenities: ['WiFi', 'Spa', 'Pool', 'Gym', 'Restaurant', 'Bar'],
+            roomType: 'Deluxe Suite',
+            breakfast: true,
+            cancellation: 'Free'
+        },
+        {
+            id: 2,
+            name: 'Burj Al Arab',
+            location: 'Jumeirah Beach',
+            rating: 5.0,
+            stars: 5,
+            price: 1200,
+            image: 'https://picsum.photos/seed/hotel2/400/300.jpg',
+            amenities: ['WiFi', 'Spa', 'Pool', 'Gym', 'Restaurant', 'Bar', 'Butler Service'],
+            roomType: 'Royal Suite',
+            breakfast: true,
+            cancellation: 'Free'
+        },
+        {
+            id: 3,
+            name: 'Four Seasons Resort',
+            location: 'Palm Jumeirah',
+            rating: 4.8,
+            stars: 5,
+            price: 650,
+            image: 'https://picsum.photos/seed/hotel3/400/300.jpg',
+            amenities: ['WiFi', 'Spa', 'Pool', 'Gym', 'Restaurant', 'Beach Access'],
+            roomType: 'Ocean View Suite',
+            breakfast: true,
+            cancellation: 'Free'
+        }
+    ];
+
+    // Sample holiday results
+    const sampleHolidayResults = [
+        {
+            id: 1,
+            name: 'Maldives Luxury Escape',
+            destination: 'Maldives',
+            duration: '7 nights',
+            price: 2999,
+            rating: 4.9,
+            image: 'https://picsum.photos/seed/maldives/400/300.jpg',
+            includes: ['Flights', '5-Star Resort', 'All Meals', 'Water Sports', 'Spa Treatment'],
+            dates: 'Nov 19 - Nov 26'
+        },
+        {
+            id: 2,
+            name: 'Swiss Alps Adventure',
+            destination: 'Switzerland',
+            duration: '5 nights',
+            price: 3499,
+            rating: 4.9,
+            image: 'https://picsum.photos/seed/swiss/400/300.jpg',
+            includes: ['Flights', 'Luxury Chalet', 'Breakfast & Dinner', 'Ski Pass', 'Guide'],
+            dates: 'Nov 19 - Nov 24'
+        },
+        {
+            id: 3,
+            name: 'Tokyo Cultural Journey',
+            destination: 'Japan',
+            duration: '6 nights',
+            price: 2799,
+            rating: 4.9,
+            image: 'https://picsum.photos/seed/tokyo/400/300.jpg',
+            includes: ['Flights', '5-Star Hotel', 'Breakfast', 'City Tours', 'Museum Passes'],
+            dates: 'Nov 19 - Nov 25'
+        }
     ];
 
     useEffect(() => {
@@ -195,27 +355,109 @@ export default function TravelBookingBanner() {
         });
     };
 
+    const validateSearch = () => {
+        let isValid = true;
+        let errorMessage = '';
+
+        if (activeTab === 'flight') {
+            if (!fromCity || !toCity) {
+                isValid = false;
+                errorMessage = 'Please select both departure and destination cities';
+            } else if (fromCity === toCity) {
+                isValid = false;
+                errorMessage = 'Departure and destination cities cannot be the same';
+            } else if (!departureDate) {
+                isValid = false;
+                errorMessage = 'Please select a departure date';
+            } else if (tripType === 'roundTrip' && !returnDate) {
+                isValid = false;
+                errorMessage = 'Please select a return date';
+            } else if (new Date(departureDate) < new Date()) {
+                isValid = false;
+                errorMessage = 'Departure date cannot be in the past';
+            } else if (tripType === 'roundTrip' && new Date(returnDate) < new Date(departureDate)) {
+                isValid = false;
+                errorMessage = 'Return date must be after departure date';
+            }
+        } else if (activeTab === 'hotel') {
+            if (!hotelDestination) {
+                isValid = false;
+                errorMessage = 'Please enter a destination';
+            } else if (!checkIn || !checkOut) {
+                isValid = false;
+                errorMessage = 'Please select both check-in and check-out dates';
+            } else if (new Date(checkIn) < new Date()) {
+                isValid = false;
+                errorMessage = 'Check-in date cannot be in the past';
+            } else if (new Date(checkOut) <= new Date(checkIn)) {
+                isValid = false;
+                errorMessage = 'Check-out date must be after check-in date';
+            }
+        } else if (activeTab === 'holiday') {
+            if (!holidayDestination) {
+                isValid = false;
+                errorMessage = 'Please select a destination';
+            } else if (!holidayDate) {
+                isValid = false;
+                errorMessage = 'Please select a date';
+            } else if (new Date(holidayDate) < new Date()) {
+                isValid = false;
+                errorMessage = 'Holiday date cannot be in the past';
+            }
+        }
+
+        setSearchError(errorMessage);
+        return isValid;
+    };
+
     const handleSearch = () => {
-        // Handle search functionality
-        console.log('Searching for:', {
-            type: activeTab,
-            from: fromCity,
-            to: toCity,
-            departure: departureDate,
-            return: returnDate,
-            passengers: passengers,
-            flightClass: selectedFlightClass,
-            directFlightsOnly,
-            flexibleDates,
-            priceRange,
-            selectedAirlines,
-            timePreference,
-            baggage,
-            seatPreference,
-            guests: guests,
-            rooms: rooms,
-            destination: hotelDestination || holidayDestination
-        });
+        if (!validateSearch()) {
+            setShowResults(true);
+            setSearchResults(null);
+            return;
+        }
+
+        setIsSearching(true);
+        setShowResults(true);
+
+        // Simulate API call
+        setTimeout(() => {
+            let results = null;
+
+            if (activeTab === 'flight') {
+                // Check if destination exists
+                if (!cities[toCity]) {
+                    setSearchError(`No flights found to ${toCity}. Please check the destination and try again.`);
+                    setSearchResults(null);
+                } else {
+                    results = sampleFlightResults;
+                    setSearchError('');
+                }
+            } else if (activeTab === 'hotel') {
+                // Simulate hotel search
+                results = sampleHotelResults;
+                setSearchError('');
+            } else if (activeTab === 'holiday') {
+                // Check if destination exists
+                const destination = holidayDestinations.find(d => d.name.toLowerCase() === holidayDestination.toLowerCase());
+                if (!destination) {
+                    setSearchError(`No holidays found for ${holidayDestination}. Please check the destination and try again.`);
+                    setSearchResults(null);
+                } else {
+                    results = sampleHolidayResults;
+                    setSearchError('');
+                }
+            }
+
+            setSearchResults(results);
+            setIsSearching(false);
+        }, 1500);
+    };
+
+    const resetSearch = () => {
+        setShowResults(false);
+        setSearchResults(null);
+        setSearchError('');
     };
 
     return (
@@ -711,162 +953,29 @@ export default function TravelBookingBanner() {
                                         <div className="flex items-end">
                                             <button
                                                 onClick={handleSearch}
+                                                disabled={isSearching}
                                                 className="w-full font-bold py-3 px-6 rounded-md transition-all duration-300 transform hover:scale-105 flex items-center justify-center space-x-2 shadow-lg"
                                                 style={{
-                                                    backgroundColor: COLORS.accentGold,
+                                                    backgroundColor: isSearching ? COLORS.textMuted : COLORS.accentGold,
                                                     color: COLORS.textDark,
-                                                    background: 'rgba(205, 176, 123, 0.9)',
+                                                    background: isSearching ? 'rgba(102, 102, 102, 0.7)' : 'rgba(205, 176, 123, 0.9)',
                                                     backdropFilter: 'blur(5px)'
                                                 }}
                                             >
-                                                <span>Search Flights</span>
-                                                <Search className="h-5 w-5" />
+                                                {isSearching ? (
+                                                    <>
+                                                        <RefreshCw className="h-5 w-5 animate-spin" />
+                                                        <span>Searching...</span>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <span>Search Flights</span>
+                                                        <Search className="h-5 w-5" />
+                                                    </>
+                                                )}
                                             </button>
                                         </div>
                                     </div>
-
-                                    {/* Advanced Options Toggle */}
-                                    <div className="mt-4 flex justify-center">
-                                        <button
-                                            onClick={() => setShowAdvancedOptions(!showAdvancedOptions)}
-                                            className="flex items-center text-sm font-medium"
-                                            style={{ color: COLORS.primaryDark }}
-                                        >
-                                            <Settings className="h-4 w-4 mr-1" />
-                                            {showAdvancedOptions ? 'Hide' : 'Show'} Premium Options
-                                            <ChevronDown className={`h-4 w-4 ml-1 transform transition-transform ${showAdvancedOptions ? 'rotate-180' : ''}`} />
-                                        </button>
-                                    </div>
-
-                                    {/* Advanced Options */}
-                                    {showAdvancedOptions && (
-                                        <div className="mt-4 p-4 rounded-lg" style={{
-                                            background: 'rgba(255, 255, 255, 0.5)',
-                                            backdropFilter: 'blur(5px)',
-                                            border: '1px solid rgba(255, 255, 255, 0.3)'
-                                        }}>
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                <div className="space-y-3">
-                                                    <h3 className="font-medium" style={{ color: COLORS.textDark }}>Flight Preferences</h3>
-
-                                                    <div className="flex items-center space-x-2">
-                                                        <input
-                                                            type="checkbox"
-                                                            id="direct-flights"
-                                                            checked={directFlightsOnly}
-                                                            onChange={() => setDirectFlightsOnly(!directFlightsOnly)}
-                                                            className="rounded"
-                                                        />
-                                                        <label htmlFor="direct-flights" className="text-sm" style={{ color: COLORS.textDark }}>
-                                                            Direct flights only
-                                                        </label>
-                                                    </div>
-
-                                                    <div className="flex items-center space-x-2">
-                                                        <input
-                                                            type="checkbox"
-                                                            id="flexible-dates"
-                                                            checked={flexibleDates}
-                                                            onChange={() => setFlexibleDates(!flexibleDates)}
-                                                            className="rounded"
-                                                        />
-                                                        <label htmlFor="flexible-dates" className="text-sm" style={{ color: COLORS.textDark }}>
-                                                            Flexible dates (±3 days)
-                                                        </label>
-                                                    </div>
-
-                                                    <div className="space-y-2">
-                                                        <label className="text-sm font-medium" style={{ color: COLORS.textDark }}>Preferred Time</label>
-                                                        <div className="grid grid-cols-2 gap-2">
-                                                            {['any', 'morning', 'afternoon', 'evening'].map(time => (
-                                                                <button
-                                                                    key={time}
-                                                                    className={`px-3 py-2 rounded-md text-sm transition-all ${timePreference === time
-                                                                        ? 'text-white shadow-md'
-                                                                        : 'text-gray-700 hover:bg-gray-100'
-                                                                        }`}
-                                                                    style={{
-                                                                        backgroundColor: timePreference === time ? COLORS.primaryDark : 'transparent',
-                                                                        fontWeight: timePreference === time ? '600' : 'normal'
-                                                                    }}
-                                                                    onClick={() => setTimePreference(time)}
-                                                                >
-                                                                    {time.charAt(0).toUpperCase() + time.slice(1)}
-                                                                </button>
-                                                            ))}
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="space-y-2">
-                                                        <label className="text-sm font-medium" style={{ color: COLORS.textDark }}>Seat Preference</label>
-                                                        <div className="grid grid-cols-2 gap-2">
-                                                            {['any', 'window', 'aisle'].map(seat => (
-                                                                <button
-                                                                    key={seat}
-                                                                    className={`px-3 py-2 rounded-md text-sm transition-all ${seatPreference === seat
-                                                                        ? 'text-white shadow-md'
-                                                                        : 'text-gray-700 hover:bg-gray-100'
-                                                                        }`}
-                                                                    style={{
-                                                                        backgroundColor: seatPreference === seat ? COLORS.primaryDark : 'transparent',
-                                                                        fontWeight: seatPreference === seat ? '600' : 'normal'
-                                                                    }}
-                                                                    onClick={() => setSeatPreference(seat)}
-                                                                >
-                                                                    {seat.charAt(0).toUpperCase() + seat.slice(1)}
-                                                                </button>
-                                                            ))}
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <div className="space-y-3">
-                                                    <h3 className="font-medium" style={{ color: COLORS.textDark }}>Price Range</h3>
-
-                                                    <div className="space-y-2">
-                                                        <div className="flex justify-between text-sm">
-                                                            <span style={{ color: COLORS.textMuted }}>$500</span>
-                                                            <span style={{ color: COLORS.textMuted }}>$5000+</span>
-                                                        </div>
-                                                        <input
-                                                            type="range"
-                                                            min="500"
-                                                            max="5000"
-                                                            value={priceRange[1]}
-                                                            onChange={(e) => setPriceRange([priceRange[0], parseInt(e.target.value)])}
-                                                            className="w-full h-2 rounded-lg appearance-none cursor-pointer"
-                                                            style={{
-                                                                background: `linear-gradient(to right, ${COLORS.accentGold} 0%, ${COLORS.accentGold} ${(priceRange[1] - 500) / 4500 * 100}%, #e2e8f0 ${(priceRange[1] - 500) / 4500 * 100}%, #e2e8f0 100%)`,
-                                                            }}
-                                                        />
-                                                        <div className="text-center font-medium" style={{ color: COLORS.primaryDark }}>
-                                                            Up to ${priceRange[1]}
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="space-y-2">
-                                                        <label className="text-sm font-medium" style={{ color: COLORS.textDark }}>Preferred Airlines</label>
-                                                        <div className="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto">
-                                                            {airlines.filter(airline => airline.luxury).map(airline => (
-                                                                <div key={airline.id} className="flex items-center space-x-2">
-                                                                    <input
-                                                                        type="checkbox"
-                                                                        id={`airline-${airline.id}`}
-                                                                        checked={selectedAirlines.includes(airline.id)}
-                                                                        onChange={() => toggleAirline(airline.id)}
-                                                                        className="rounded"
-                                                                    />
-                                                                    <label htmlFor={`airline-${airline.id}`} className="text-sm" style={{ color: COLORS.textDark }}>
-                                                                        {airline.name}
-                                                                    </label>
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
                                 </div>
                             )}
 
@@ -1025,16 +1134,26 @@ export default function TravelBookingBanner() {
                                         <div className="flex items-end">
                                             <button
                                                 onClick={handleSearch}
+                                                disabled={isSearching}
                                                 className="w-full font-bold py-3 px-6 rounded-md transition-all duration-300 transform hover:scale-105 flex items-center justify-center space-x-2 shadow-lg"
                                                 style={{
-                                                    backgroundColor: COLORS.accentGold,
+                                                    backgroundColor: isSearching ? COLORS.textMuted : COLORS.accentGold,
                                                     color: COLORS.textDark,
-                                                    background: 'rgba(205, 176, 123, 0.9)',
+                                                    background: isSearching ? 'rgba(102, 102, 102, 0.7)' : 'rgba(205, 176, 123, 0.9)',
                                                     backdropFilter: 'blur(5px)'
                                                 }}
                                             >
-                                                <span>Search Hotels</span>
-                                                <Search className="h-5 w-5" />
+                                                {isSearching ? (
+                                                    <>
+                                                        <RefreshCw className="h-5 w-5 animate-spin" />
+                                                        <span>Searching...</span>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <span>Search Hotels</span>
+                                                        <Search className="h-5 w-5" />
+                                                    </>
+                                                )}
                                             </button>
                                         </div>
                                     </div>
@@ -1174,16 +1293,26 @@ export default function TravelBookingBanner() {
                                     <div className="flex justify-end mt-6">
                                         <button
                                             onClick={handleSearch}
+                                            disabled={isSearching}
                                             className="font-bold py-3 px-8 rounded-md transition-all duration-300 transform hover:scale-105 flex items-center justify-center space-x-2 shadow-lg"
                                             style={{
-                                                backgroundColor: COLORS.accentGold,
+                                                backgroundColor: isSearching ? COLORS.textMuted : COLORS.accentGold,
                                                 color: COLORS.textDark,
-                                                background: 'rgba(205, 176, 123, 0.9)',
+                                                background: isSearching ? 'rgba(102, 102, 102, 0.7)' : 'rgba(205, 176, 123, 0.9)',
                                                 backdropFilter: 'blur(5px)'
                                             }}
                                         >
-                                            <span>Search Holidays</span>
-                                            <Search className="h-5 w-5" />
+                                            {isSearching ? (
+                                                <>
+                                                    <RefreshCw className="h-5 w-5 animate-spin" />
+                                                    <span>Searching...</span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <span>Search Holidays</span>
+                                                    <Search className="h-5 w-5" />
+                                                </>
+                                            )}
                                         </button>
                                     </div>
                                 </div>
@@ -1191,36 +1320,290 @@ export default function TravelBookingBanner() {
                         </div>
                     </div>
 
-                    {/* Luxury Destinations */}
-                    <div className="mt-12 w-full max-w-6xl">
-                        <h2 className="text-2xl font-bold mb-6" style={{ color: COLORS.textWhite }}>Exclusive Luxury Destinations</h2>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                            {holidayDestinations.slice(0, 4).map(dest => (
-                                <div key={dest.id} className="relative group cursor-pointer rounded-xl overflow-hidden shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1" style={{
-                                    background: 'rgba(255, 255, 255, 0.15)',
-                                    backdropFilter: 'blur(10px)',
-                                    border: '1px solid rgba(255, 255, 255, 0.2)'
-                                }}>
-                                    <div className="h-40">
-                                        <img src={`https://picsum.photos/seed/${dest.name}/400/300.jpg`} alt={dest.name} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" />
-                                        <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%)' }}></div>
+                    {/* Search Results Section */}
+                    {showResults && (
+                        <div className="mt-8 w-full max-w-6xl">
+                            <div className="rounded-xl shadow-2xl overflow-hidden" style={{
+                                background: 'rgba(255, 255, 255, 0.95)',
+                                backdropFilter: 'blur(15px)',
+                                border: '1px solid rgba(255, 255, 255, 0.2)'
+                            }}>
+                                <div className="p-6">
+                                    <div className="flex justify-between items-center mb-6">
+                                        <h2 className="text-2xl font-bold" style={{ color: COLORS.textDark }}>
+                                            {isSearching ? 'Searching...' : 
+                                             searchError ? 'Search Results' : 
+                                             `Found ${searchResults?.length || 0} Results`}
+                                        </h2>
+                                        <button
+                                            onClick={resetSearch}
+                                            className="px-4 py-2 rounded-md text-sm font-medium transition-all"
+                                            style={{
+                                                backgroundColor: COLORS.lightAccent,
+                                                color: COLORS.textDark
+                                            }}
+                                        >
+                                            New Search
+                                        </button>
                                     </div>
-                                    <div className="absolute bottom-0 left-0 p-4 text-white">
-                                        <h3 className="font-bold text-lg">{dest.name}</h3>
-                                        <div className="flex items-center justify-between">
-                                            <p className="text-sm opacity-90">{dest.country}</p>
-                                            <div className="flex items-center">
-                                                {[...Array(5)].map((_, i) => (
-                                                    <Star key={i} className={`h-3 w-3 ${i < Math.floor(dest.rating) ? 'fill-current' : ''}`} style={{ color: COLORS.accentGold }} />
-                                                ))}
+
+                                    {isSearching ? (
+                                        <div className="flex flex-col items-center justify-center py-12">
+                                            <RefreshCw className="h-12 w-12 animate-spin mb-4" style={{ color: COLORS.primaryDark }} />
+                                            <p className="text-lg" style={{ color: COLORS.textDark }}>Searching for the best options...</p>
+                                        </div>
+                                    ) : searchError ? (
+                                        <div className="flex flex-col items-center justify-center py-12">
+                                            <AlertCircle className="h-12 w-12 mb-4" style={{ color: COLORS.danger }} />
+                                            <p className="text-lg font-medium mb-2" style={{ color: COLORS.textDark }}>No Results Found</p>
+                                            <p className="text-center max-w-md" style={{ color: COLORS.textMuted }}>{searchError}</p>
+                                            <div className="mt-6">
+                                                <p className="text-sm font-medium mb-2" style={{ color: COLORS.textDark}}>Try these suggestions for your search</p>
+                                                <ul className="text-sm space-y-1" style={{ color: COLORS.textMuted }}>
+                                                    <li>• Check your spelling and try again</li>
+                                                    <li>• Try a more general search term</li>
+                                                    <li>• Select from our popular destinations below</li>
+                                                </ul>
                                             </div>
                                         </div>
-                                        <p className="text-lg font-bold">From ${dest.price}</p>
-                                    </div>
+                                    ) : (
+                                        <div className="space-y-4">
+                                            {activeTab === 'flight' && searchResults?.map(flight => (
+                                                <div key={flight.id} className="border rounded-lg p-4 hover:shadow-lg transition-shadow" style={{
+                                                    borderColor: COLORS.lightAccent,
+                                                    background: 'rgba(255, 255, 255, 0.7)'
+                                                }}>
+                                                    <div className="flex flex-col md:flex-row md:items-center justify-between">
+                                                        <div className="flex items-center space-x-4 mb-4 md:mb-0">
+                                                            <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: COLORS.accentGold }}>
+                                                                <Plane className="h-6 w-6" style={{ color: COLORS.textDark }} />
+                                                            </div>
+                                                            <div>
+                                                                <div className="font-semibold" style={{ color: COLORS.textDark }}>
+                                                                    {flight.airline} {flight.flightNumber}
+                                                                </div>
+                                                                <div className="text-sm" style={{ color: COLORS.textMuted }}>
+                                                                    {flight.class} Class • {flight.stops === 0 ? 'Direct' : `${flight.stops} Stop${flight.stops > 1 ? 's' : ''}`}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div className="flex items-center space-x-8">
+                                                            <div className="text-center">
+                                                                <div className="font-bold text-lg" style={{ color: COLORS.textDark }}>{flight.departure.time}</div>
+                                                                <div className="text-sm" style={{ color: COLORS.textMuted }}>{flight.departure.city}</div>
+                                                            </div>
+                                                            
+                                                            <div className="flex-1 max-w-xs">
+                                                                <div className="text-center text-sm" style={{ color: COLORS.textMuted }}>{flight.duration}</div>
+                                                                <div className="relative">
+                                                                    <div className="h-0.5 rounded-full" style={{ backgroundColor: COLORS.lightAccent }}></div>
+                                                                    <Plane className="h-4 w-4 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" style={{ color: COLORS.primaryDark }} />
+                                                                </div>
+                                                            </div>
+                                                            
+                                                            <div className="text-center">
+                                                                <div className="font-bold text-lg" style={{ color: COLORS.textDark }}>{flight.arrival.time}</div>
+                                                                <div className="text-sm" style={{ color: COLORS.textMuted }}>{flight.arrival.city}</div>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div className="text-right mt-4 md:mt-0">
+                                                            <div className="text-2xl font-bold" style={{ color: COLORS.primaryDark }}>${flight.price}</div>
+                                                            <div className="text-sm" style={{ color: COLORS.textMuted }}>per person</div>
+                                                            <button className="mt-2 px-4 py-2 rounded-md text-sm font-medium transition-all hover:shadow-md" style={{
+                                                                backgroundColor: COLORS.accentGold,
+                                                                color: COLORS.textDark
+                                                            }}>
+                                                                Select
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div className="mt-4 flex flex-wrap gap-2">
+                                                        {flight.amenities.map((amenity, index) => (
+                                                            <span key={index} className="px-2 py-1 rounded-full text-xs" style={{
+                                                                backgroundColor: COLORS.lightAccent,
+                                                                color: COLORS.textMuted
+                                                            }}>
+                                                                {amenity}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                            
+                                            {activeTab === 'hotel' && searchResults?.map(hotel => (
+                                                <div key={hotel.id} className="border rounded-lg overflow-hidden hover:shadow-lg transition-shadow" style={{
+                                                    borderColor: COLORS.lightAccent,
+                                                    background: 'rgba(255, 255, 255, 0.7)'
+                                                }}>
+                                                    <div className="flex flex-col md:flex-row">
+                                                        <div className="md:w-1/3">
+                                                            <img src={hotel.image} alt={hotel.name} className="w-full h-48 md:h-full object-cover" />
+                                                        </div>
+                                                        <div className="flex-1 p-4">
+                                                            <div className="flex justify-between items-start mb-2">
+                                                                <div>
+                                                                    <h3 className="text-xl font-bold" style={{ color: COLORS.textDark }}>{hotel.name}</h3>
+                                                                    <p className="text-sm" style={{ color: COLORS.textMuted }}>{hotel.location}</p>
+                                                                </div>
+                                                                <div className="text-right">
+                                                                    <div className="flex items-center space-x-1 mb-1">
+                                                                        {[...Array(5)].map((_, i) => (
+                                                                            <Star key={i} className={`h-4 w-4 ${i < hotel.stars ? 'fill-current text-yellow-400' : 'text-gray-300'}`} />
+                                                                        ))}
+                                                                    </div>
+                                                                    <div className="text-sm font-medium" style={{ color: COLORS.textMuted }}>
+                                                                        {hotel.rating} Rating
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            
+                                                            <div className="flex flex-wrap gap-2 mb-3">
+                                                                {hotel.amenities.map((amenity, index) => (
+                                                                    <span key={index} className="px-2 py-1 rounded-full text-xs" style={{
+                                                                        backgroundColor: COLORS.lightAccent,
+                                                                        color: COLORS.textMuted
+                                                                    }}>
+                                                                        {amenity}
+                                                                    </span>
+                                                                ))}
+                                                            </div>
+                                                            
+                                                            <div className="flex justify-between items-center">
+                                                                <div>
+                                                                    <div className="text-sm" style={{ color: COLORS.textMuted }}>{hotel.roomType}</div>
+                                                                    <div className="flex items-center space-x-2 text-sm">
+                                                                        {hotel.breakfast && (
+                                                                            <span className="flex items-center" style={{ color: COLORS.success }}>
+                                                                                <Check className="h-3 w-3 mr-1" />
+                                                                                Breakfast
+                                                                            </span>
+                                                                        )}
+                                                                        {hotel.cancellation === 'Free' && (
+                                                                            <span className="flex items-center" style={{ color: COLORS.success }}>
+                                                                                <Check className="h-3 w-3 mr-1" />
+                                                                                Free Cancellation
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+                                                                <div className="text-right">
+                                                                    <div className="text-2xl font-bold" style={{ color: COLORS.primaryDark }}>${hotel.price}</div>
+                                                                    <div className="text-sm" style={{ color: COLORS.textMuted }}>per night</div>
+                                                                    <button className="mt-2 px-4 py-2 rounded-md text-sm font-medium transition-all hover:shadow-md" style={{
+                                                                        backgroundColor: COLORS.accentGold,
+                                                                        color: COLORS.textDark
+                                                                    }}>
+                                                                        Book Now
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                            
+                                            {activeTab === 'holiday' && searchResults?.map(holiday => (
+                                                <div key={holiday.id} className="border rounded-lg overflow-hidden hover:shadow-lg transition-shadow" style={{
+                                                    borderColor: COLORS.lightAccent,
+                                                    background: 'rgba(255, 255, 255, 0.7)'
+                                                }}>
+                                                    <div className="flex flex-col md:flex-row">
+                                                        <div className="md:w-1/3">
+                                                            <img src={holiday.image} alt={holiday.name} className="w-full h-48 md:h-full object-cover" />
+                                                        </div>
+                                                        <div className="flex-1 p-4">
+                                                            <div className="flex justify-between items-start mb-2">
+                                                                <div>
+                                                                    <h3 className="text-xl font-bold" style={{ color: COLORS.textDark }}>{holiday.name}</h3>
+                                                                    <p className="text-sm" style={{ color: COLORS.textMuted }}>{holiday.destination} • {holiday.duration}</p>
+                                                                </div>
+                                                                <div className="text-right">
+                                                                    <div className="flex items-center space-x-1 mb-1">
+                                                                        {[...Array(5)].map((_, i) => (
+                                                                            <Star key={i} className={`h-4 w-4 ${i < Math.floor(holiday.rating) ? 'fill-current text-yellow-400' : 'text-gray-300'}`} />
+                                                                        ))}
+                                                                    </div>
+                                                                    <div className="text-sm font-medium" style={{ color: COLORS.textMuted }}>
+                                                                        {holiday.rating} Rating
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            
+                                                            <div className="mb-3">
+                                                                <p className="text-sm font-medium mb-1" style={{ color: COLORS.textDark }}>Package Includes:</p>
+                                                                <div className="flex flex-wrap gap-2">
+                                                                    {holiday.includes.map((item, index) => (
+                                                                        <span key={index} className="px-2 py-1 rounded-full text-xs" style={{
+                                                                            backgroundColor: COLORS.lightAccent,
+                                                                            color: COLORS.textMuted
+                                                                        }}>
+                                                                            {item}
+                                                                        </span>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                            
+                                                            <div className="flex justify-between items-center">
+                                                                <div>
+                                                                    <div className="text-sm" style={{ color: COLORS.textMuted }}>{holiday.dates}</div>
+                                                                </div>
+                                                                <div className="text-right">
+                                                                    <div className="text-2xl font-bold" style={{ color: COLORS.primaryDark }}>${holiday.price}</div>
+                                                                    <div className="text-sm" style={{ color: COLORS.textMuted }}>per person</div>
+                                                                    <button className="mt-2 px-4 py-2 rounded-md text-sm font-medium transition-all hover:shadow-md" style={{
+                                                                        backgroundColor: COLORS.accentGold,
+                                                                        color: COLORS.textDark
+                                                                    }}>
+                                                                        Book Holiday
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
-                            ))}
+                            </div>
                         </div>
-                    </div>
+                    )}
+
+                    {/* Luxury Destinations */}
+                    {!showResults && (
+                        <div className="mt-12 w-full max-w-6xl">
+                            <h2 className="text-2xl font-bold mb-6" style={{ color: COLORS.textWhite }}>Exclusive Luxury Destinations</h2>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                {holidayDestinations.slice(0, 4).map(dest => (
+                                    <div key={dest.id} className="relative group cursor-pointer rounded-xl overflow-hidden shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1" style={{
+                                        background: 'rgba(255, 255, 255, 0.15)',
+                                        backdropFilter: 'blur(10px)',
+                                        border: '1px solid rgba(255, 255, 255, 0.2)'
+                                    }}>
+                                        <div className="h-40">
+                                            <img src={`https://picsum.photos/seed/${dest.name}/400/300.jpg`} alt={dest.name} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" />
+                                            <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%)' }}></div>
+                                        </div>
+                                        <div className="absolute bottom-0 left-0 p-4 text-white">
+                                            <h3 className="font-bold text-lg">{dest.name}</h3>
+                                            <div className="flex items-center justify-between">
+                                                <p className="text-sm opacity-90">{dest.country}</p>
+                                                <div className="flex items-center">
+                                                    {[...Array(5)].map((_, i) => (
+                                                        <Star key={i} className={`h-3 w-3 ${i < Math.floor(dest.rating) ? 'fill-current' : ''}`} style={{ color: COLORS.accentGold }} />
+                                                    ))}
+                                                </div>
+                                            </div>
+                                            <p className="text-lg font-bold">From ${dest.price}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>
